@@ -128,3 +128,31 @@ if (editModal && editForm) {
         if (event.target === editModal) setEditModalOpen(false);
     });
 }
+
+
+// --- Filtro por categoria (barra de categorias del catalogo) ---
+// Muestra u oculta las cards segun la etiqueta .categoria de cada producto.
+// "todo" muestra todas. No recarga la pagina.
+
+const categoryLinks = document.querySelectorAll('.categorias-usuario [data-categoria]');
+
+function filterByCategory(category) {
+    productCards.forEach((card) => {
+        const cardCategory = card.querySelector('.categoria');
+        const value = cardCategory ? cardCategory.textContent.trim() : '';
+        const col = card.closest('.col') || card;
+        const matches = category === 'todo' || value === category;
+        col.hidden = !matches;
+    });
+}
+
+if (categoryLinks.length > 0) {
+    categoryLinks.forEach((link) => {
+        link.addEventListener('click', (event) => {
+            event.preventDefault();
+            categoryLinks.forEach((l) => l.classList.remove('activo'));
+            link.classList.add('activo');
+            filterByCategory(link.dataset.categoria);
+        });
+    });
+}

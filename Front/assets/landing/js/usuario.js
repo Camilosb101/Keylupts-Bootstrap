@@ -60,18 +60,19 @@ function renderCart() {
         li.innerHTML = `
             <div>
                 <strong>${item.name}</strong>
-                <small>1 unidad</small>
+                <small>${item.quantity} ${item.quantity === 1 ? 'unidad' : 'unidades'}</small>
             </div>
             <div class="item-acciones">
-                <span>${formatCurrency(item.price)}</span>
+                <span>${formatCurrency(item.price * item.quantity)}</span>
                 <button type="button" class="eliminar-item" data-name="${item.name}">Eliminar</button>
             </div>
         `;
         cartList.appendChild(li);
     });
 
-    const total = cart.reduce((sum, item) => sum + item.price, 0);
-    counter.textContent = String(cart.length);
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    counter.textContent = String(totalItems);
     totalTag.textContent = formatCurrency(total);
 }
 
@@ -97,7 +98,7 @@ continueButton.addEventListener('click', () => {
         return;
     }
 
-    paymentTotal.textContent = formatCurrency(cart.reduce((sum, item) => sum + item.price, 0));
+    paymentTotal.textContent = formatCurrency(cart.reduce((sum, item) => sum + (item.price * item.quantity), 0));
     setPaymentModalOpen(true);
 });
 
@@ -154,8 +155,10 @@ document.querySelectorAll('.agregar-carrito').forEach((button) => {
         const price = Number(button.dataset.price);
         const existing = cart.find((item) => item.name === name);
 
-        if (!existing) {
-            cart.push({ name, price });
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({ name, price, quantity: 1 });
         }
 
         renderCart();

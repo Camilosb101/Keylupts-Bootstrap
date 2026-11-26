@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS provedor (
     PRIMARY KEY (idprovedor)
 );
 
+
+
+-- sdadadadadadad
 -- 2. Tablas con llaves foráneas
 CREATE TABLE IF NOT EXISTS usuario (
     id_usuario INT UNSIGNED AUTO_INCREMENT NOT NULL,

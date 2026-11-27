@@ -1,0 +1,36 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - heading "Gestor de aprendices" [level=1] [ref=e5]
+  - generic [ref=e6]:
+    - heading "Ana Torres" [level=3] [ref=e7]
+    - paragraph [ref=e8]: "Ficha: 2650001"
+    - paragraph [ref=e9]: "Programa: Desarrollo de Software"
+  - generic [ref=e10]:
+    - heading "Juan Perez" [level=3] [ref=e11]
+    - paragraph [ref=e12]: "Ficha: 2650002"
+    - paragraph [ref=e13]: "Programa: Redes y Telecomunicaciones"
+  - generic [ref=e14]:
+    - heading "Maria Gomez" [level=3] [ref=e15]
+    - paragraph [ref=e16]: "Ficha: 2650003"
+    - paragraph [ref=e17]: "Programa: Analisis de Datos"
+  - button "Click aquí" [ref=e18]
+  - button "Cancelar" [ref=e19]
+  - button "Eliminar" [ref=e20]
+  - generic [ref=e21]:
+    - 'heading "Contador: 0" [level=2] [ref=e22]'
+    - button "Sumar" [ref=e23]
+    - button "Restar" [ref=e24]
+    - button "Reiniciar" [ref=e25]
+  - generic [ref=e26]:
+    - textbox "Escribe algo..." [ref=e27]
+    - paragraph [ref=e28]: "Escribiste:"
+  - generic [ref=e29]:
+    - generic [ref=e30]:
+      - text: "Nombre:"
+      - textbox [ref=e31]
+    - generic [ref=e32]:
+      - text: "Ficha:"
+      - textbox [ref=e33]
+    - button "Registrar" [ref=e34]
+  - contentinfo [ref=e35]:
+    - paragraph [ref=e36]: Sena - Formacion en desarrollo web

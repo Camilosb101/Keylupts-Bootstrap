@@ -49,13 +49,12 @@ function Login() {
     <main className="login-page">
       <header className="brand-header">
         <a href="#top" className="brand-link" aria-label="Inicio KeyluPets">
-          <img
-            src="/img/Icon_Huella.png"
-            alt="Logo de KeyluPets"
-            width="58"
-            height="58"
-          />
-          <span>KeyluPets</span>
+        <img
+  src="/img/keylupets.jpg"
+  alt="Logo de KeyluPets"
+  style={{ height: '170px', width: 'auto' }}
+/>
+        
         </a>
         <p>¡Bienvenido de vuelta! Inicia sesión en tu cuenta</p>
       </header>

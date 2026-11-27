@@ -4,15 +4,13 @@ import './home.css';
 function Home() {
   return (
     <main className="inicio-pagina">
-      <header className="barra-marca">
+     <header className="barra-marca">
         <Link to="/" className="marca" aria-label="Inicio KeyluPets">
-          <img
-            src="/img/Icon_Huella.png"
+    <img
+            src="/img/keylupets.jpg"
             alt="Logo de KeyluPets"
-            width="48"
-            height="48"
+            style={{ height: '170px', width: 'auto' }}
           />
-          <span>KeyluPets</span>
         </Link>
       </header>
 

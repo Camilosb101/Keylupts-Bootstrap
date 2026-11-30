@@ -39,19 +39,19 @@
         </div>
         <nav class="navegacion-usuario" aria-label="Navegación del empleado">
             <a href="empleado.html"><i class="bi bi-grid-1x2" aria-hidden="true"></i>Panel de trabajo</a>
-            <a href="../modules/inventory/inventory.html"><i class="bi bi-box-seam" aria-hidden="true"></i>Inventario</a>
-            <a href="../modules/pedidos/pedidos.html"><i class="bi bi-bag-check" aria-hidden="true"></i>Pedidos</a>
+            <a href="../modules/inventory/inventory-empleado.html"><i class="bi bi-box-seam" aria-hidden="true"></i>Inventario</a>
+            <a href="../modules/pedidos/pedidos-empleado.html"><i class="bi bi-bag-check" aria-hidden="true"></i>Pedidos</a>
             <a href="../company/login.html" class="boton-salir"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Cerrar sesión</a>
         </nav>
     </aside>
     <button type="button" class="capa-menu" id="capa-menu" aria-label="Cerrar menú de perfil"></button>
 
     <nav class="categorias-usuario" aria-label="Categorías del catálogo">
-        <a href="#catalogo" class="activo">Todo</a>
-        <a href="catalogo-empleado.html?categoria=comida">Comida</a>
-        <a href="catalogo-empleado.html?categoria=accesorios">Accesorios</a>
-        <a href="catalogo-empleado.html?categoria=juguetes">Juguetes</a>
-        <a href="catalogo-empleado.html?categoria=salud">Salud</a>
+        <a href="#catalogo" class="activo" data-categoria="todo">Todo</a>
+        <a href="#catalogo" data-categoria="Comida">Comida</a>
+        <a href="#catalogo" data-categoria="Accesorios">Accesorios</a>
+        <a href="#catalogo" data-categoria="Juguetes">Juguetes</a>
+        <a href="#catalogo" data-categoria="Salud">Salud</a>
     </nav>
 
     <main>

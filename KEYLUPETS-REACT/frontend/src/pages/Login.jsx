@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import './login.css';
 
 // Usuarios de prueba (sin base de datos)
@@ -15,6 +16,7 @@ function Login() {
   const [rol, setRol] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const { setUsuario } = useAuth();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -33,28 +35,34 @@ function Login() {
     // 2. Generar un token simulado
     const tokenSimulado = btoa(`${usuarioValido.correo}:${usuarioValido.rol}:${Date.now()}`);
 
-    // 3. Guardar el token y los datos del usuario en localStorage
-    localStorage.setItem('token', tokenSimulado);
-    localStorage.setItem('user', JSON.stringify({
+    const datosUsuario = {
       nombre: usuarioValido.nombre,
       correo: usuarioValido.correo,
       rol: usuarioValido.rol,
-    }));
+    };
 
-    // 4. Redirigir al dashboard
-    navigate('/dashboard', { replace: true });
+    // 3. Guardar en localStorage y avisarle a AuthContext
+    localStorage.setItem('token', tokenSimulado);
+    localStorage.setItem('usuario', JSON.stringify(datosUsuario));
+    setUsuario(datosUsuario);
+
+    // 4. Redirigir según el rol
+    if (usuarioValido.rol === 'empleado') {
+      navigate('/empleado', { replace: true });
+    } else {
+      navigate('/dashboard', { replace: true });
+    }
   };
 
   return (
     <main className="login-page">
       <header className="brand-header">
         <a href="#top" className="brand-link" aria-label="Inicio KeyluPets">
-        <img
-  src="/img/keylupets.jpg"
-  alt="Logo de KeyluPets"
-  style={{ height: '170px', width: 'auto' }}
-/>
-        
+          <img
+            src="/img/keylupets.jpg"
+            alt="Logo de KeyluPets"
+            style={{ height: '170px', width: 'auto' }}
+          />
         </a>
         <p>¡Bienvenido de vuelta! Inicia sesión en tu cuenta</p>
       </header>

@@ -7,7 +7,7 @@ function Home() {
      <header className="barra-marca">
         <Link to="/" className="marca" aria-label="Inicio KeyluPets">
     <img
-            src="/img/keylupets.jpg"
+            src="/img/keylupets.png"
             alt="Logo de KeyluPets"
             style={{ height: '170px', width: 'auto' }}
           />

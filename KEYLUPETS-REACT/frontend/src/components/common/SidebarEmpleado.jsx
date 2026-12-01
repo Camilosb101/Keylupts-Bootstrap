@@ -1,16 +1,29 @@
 import "../../pages/empleado.css";
+import { Link } from 'react-router-dom'
 
 function SidebarEmpleado({ activa = 'panel' }) {
   return (
     <>
       <header className="barra-superior">
-        <a href="#inicio" className="marca" aria-label="Inicio del panel del empleado">
-          <img src="/Icon_Huella.png" alt="Logo de KeyluPets" width="40" height="40" />
+        
+          <Link to="/" className="marca" aria-label="Inicio de KeyluPets">
+          <img
+          src="/img/logodoshuellasblancas.png"
+          alt="Logo de KeyluPets"
+          style={{
+          height: '64px',
+          width: 'auto',
+          transform: 'scale(1.30)',
+          transformOrigin: 'left center',
+          marginRight: '-5px'
+          }}
+          />
           <span>
             <strong>KeyluPets</strong>
             <small>Panel del empleado</small>
           </span>
-        </a>
+        </Link>
+        
         <div className="usuario-superior">
           <span>
             <i className="bi bi-person-badge" aria-hidden={true}></i> Empleado
@@ -30,14 +43,14 @@ function SidebarEmpleado({ activa = 'panel' }) {
           <i className="bi bi-grid-1x2" aria-hidden={true}></i>
           <span>Panel de trabajo</span>
         </a>
-        <a
-          href="#catalogo"
-          className={`opcion-navegacion ${activa === 'catalogo' ? 'activa' : ''}`}
-          aria-current={activa === 'catalogo' ? 'page' : undefined}
+        <Link
+        to="/empleado/catalogo"
+        className={`opcion-navegacion ${activa === 'catalogo' ? 'activa' : ''}`}
+        aria-current={activa === 'catalogo' ? 'page' : undefined}
         >
-          <i className="bi bi-shop" aria-hidden={true}></i>
-          <span>Catálogo</span>
-        </a>
+        <i className="bi bi-shop" aria-hidden={true}></i>
+        <span>Catálogo</span>
+        </Link>
         <a
           href="#inventario"
           className={`opcion-navegacion ${activa === 'inventario' ? 'activa' : ''}`}

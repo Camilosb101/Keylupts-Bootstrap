@@ -59,7 +59,7 @@ function Login() {
       <header className="brand-header">
         <a href="#top" className="brand-link" aria-label="Inicio KeyluPets">
           <img
-            src="/img/keylupets.jpg"
+            src="/img/keylupets.png"
             alt="Logo de KeyluPets"
             style={{ height: '170px', width: 'auto' }}
           />

@@ -21,12 +21,17 @@ body {
 
 .barra-superior {
     display: flex;
-    min-height: 72px;
+    height: 76px;
     align-items: center;
     gap: 1rem;
-    padding: 0.75rem 1.5rem;
-    background: white;
-    border-bottom: 1px solid #d9dce1;
+    padding: 0.25rem 1.5rem 0.25rem 0.1rem;
+    background: #111111;
+    border-bottom: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
 }
 
 .marca {
@@ -39,19 +44,22 @@ body {
 
 .marca img {
     object-fit: contain;
+    
 }
 
 .marca span {
     display: flex;
     flex-direction: column;
+    
 }
 
 .marca strong {
     font-size: 1.1rem;
+    color:#ffffff;
 }
 
 .marca small {
-    color: var(--color-secundario);
+    color: #b3b3b3;
 }
 
 .usuario-superior {
@@ -59,7 +67,7 @@ body {
     align-items: center;
     gap: 1rem;
     margin-left: auto;
-    color: var(--color-secundario);
+    color: #e5e5e5;
     font-weight: 700;
 }
 
@@ -77,8 +85,12 @@ body {
     width: 260px;
     flex-shrink: 0;
     padding: 1rem 0.75rem;
-    background: white;
+    background: #111111;
     border-right: 1px solid var(--color-borde);
+    position: fixed;
+    top: 76px;
+    left: 0;
+    bottom: 0;
 }
 
 .opcion-navegacion {
@@ -88,15 +100,15 @@ body {
     gap: 0.75rem;
     padding: 0.65rem 0.75rem;
     border-radius: 8px;
-    color: #1c1e21;
+    color: #ffffff;
     font-weight: 700;
     text-decoration: none;
 }
 
 .opcion-navegacion:hover,
 .opcion-navegacion.activa {
-    background: #e7f3ff;
-    color: #1877f2;
+    background: #ffffff;
+    color: #111111;
 }
 
 .opcion-navegacion i {
@@ -108,11 +120,13 @@ body {
 .contenido-panel {
     flex: 1;
     padding: 2rem;
+    margin-top: 76px;
+    margin-left: 260px;
 }
 
 .eyebrow {
     margin: 0 0 0.4rem;
-    color: var(--color-naranja);
+    color: #555555;
     font-size: 0.8rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -166,18 +180,18 @@ body {
 }
 
 .icono-tarjeta.azul {
-    background: #e7f3ff;
-    color: #1877f2;
+    background: #f0f0f0;
+    color: #111111;
 }
 
 .icono-tarjeta.naranja {
-    background: #fff0e2;
-    color: var(--color-naranja);
+    background: #f0f0f0;
+    color: #111111;
 }
 
 .icono-tarjeta.rojo {
-    background: #fff0f1;
-    color: #dc3545;
+    background: #f0f0f0;
+    color: #111111;
 }
 
 .acciones-operativas {
@@ -227,7 +241,7 @@ body {
 }
 
 .acceso-operativo > i:first-child {
-    color: var(--color-azul);
+    color: #111111;
     font-size: 1.5rem;
 }
 

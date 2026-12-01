@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import './login.css';
+import './LoginPage';
 
 // Usuarios de prueba (sin base de datos)
 const USUARIOS_PRUEBA = [

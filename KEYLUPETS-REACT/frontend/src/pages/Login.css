@@ -25,6 +25,17 @@ body {
     flex-direction: column;
     align-items: center;
     padding: 3.25rem 1rem 4rem;
+    background-image: linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.55)),
+        url('/img/FondoLogin.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+.brand-header p {
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
 }
 
 .brand-header {

@@ -1,60 +1,55 @@
 import { useState } from 'react';
-import ProductoCard from '../components/common/ProductoCard';
+import SidebarEmpleado from '../components/common/SidebarEmpleado';
+import './empleado.css';
 
 const PRODUCTOS_INICIALES = [
   {
-    id: 'comida',
+    id: 'PROD-01',
     nombre: 'Alimento para gato',
     categoria: 'Comida',
     descripcion: 'Nutrición completa para mantenerlo activo.',
     precio: '$18.500',
-    imagen: '/alimento-gato.jpg',
-    alt: 'Alimento para gato',
+    stock: 24,
   },
   {
-    id: 'comida-perro',
+    id: 'PROD-02',
     nombre: 'Alimento para perro',
     categoria: 'Comida',
     descripcion: 'Comida balanceada para perros adultos.',
     precio: '$24.900',
-    imagen: '/alimento-perro.jpg',
-    alt: 'Alimento para perro',
+    stock: 15,
   },
   {
-    id: 'accesorios',
+    id: 'PROD-03',
     nombre: 'Collar para gato',
     categoria: 'Accesorios',
     descripcion: 'Diseño cómodo y resistente para diario.',
     precio: '$12.300',
-    imagen: '/comida-gato.jpg',
-    alt: 'Collar para gato',
+    stock: 8,
   },
   {
-    id: 'juguetes',
+    id: 'PROD-04',
     nombre: 'Pelota interactiva',
     categoria: 'Juguetes',
     descripcion: 'Ideal para actividad y entretenimiento.',
     precio: '$9.800',
-    imagen: '/snacks-perro.jpeg',
-    alt: 'Juguete para perro',
+    stock: 30,
   },
   {
-    id: 'salud',
+    id: 'PROD-05',
     nombre: 'Vitamina para mascota',
     categoria: 'Salud',
     descripcion: 'Complemento para bienestar y energía.',
     precio: '$15.700',
-    imagen: '/alimento-gato.jpg',
-    alt: 'Suplemento para salud de mascota',
+    stock: 5,
   },
   {
-    id: 'accesorios-2',
+    id: 'PROD-06',
     nombre: 'Cama para perro',
     categoria: 'Accesorios',
     descripcion: 'Confort para descanso y relajación.',
     precio: '$32.400',
-    imagen: '/alimento-perro.jpg',
-    alt: 'Cama para perro',
+    stock: 11,
   },
 ];
 
@@ -63,7 +58,16 @@ const CATEGORIAS = ['Todo', 'Comida', 'Accesorios', 'Juguetes', 'Salud'];
 function CatalogoEmpleadoPage() {
   const [busqueda, setBusqueda] = useState('');
   const [categoriaActiva, setCategoriaActiva] = useState('Todo');
-  const [menuAbierto, setMenuAbierto] = useState(false);
+
+  const manejarCambioCategoria = (cat) => {
+    setCategoriaActiva(cat);
+    console.log('[GET /api/empleado/catalogo] Filtro categoría:', cat);
+  };
+
+  const manejarBusqueda = (texto) => {
+    setBusqueda(texto);
+    console.log('[GET /api/empleado/catalogo] Búsqueda:', texto);
+  };
 
   const productosFiltrados = PRODUCTOS_INICIALES.filter((item) => {
     const coincideCategoria =
@@ -76,143 +80,85 @@ function CatalogoEmpleadoPage() {
 
   return (
     <>
-      <header className="barra-superior">
-        <a href="#catalogo" className="marca" aria-label="Inicio del catálogo">
-          <img
-            src="/Icon_Huella.png"
-            alt="Logo de KeyluPets"
-            width="40"
-            height="40"
-          />
-          <span>KeyluPets</span>
-        </a>
+      <SidebarEmpleado activa="catalogo" />
 
-        <form
-          className="buscador-productos"
-          id="buscador-productos"
-          role="search"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <label className="visualmente-oculto" htmlFor="buscar-productos">
-            Buscar productos
-          </label>
-          <input
-            type="search"
-            id="buscar-productos"
-            placeholder="Buscar productos..."
-            autoComplete="off"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
-          <button type="submit" aria-label="Buscar productos">
-            <i className="bi bi-search" aria-hidden={true}></i>
-          </button>
-        </form>
-
-        <button
-          type="button"
-          className="boton-perfil"
-          id="abrir-menu"
-          aria-label="Abrir menú de perfil"
-          aria-expanded={menuAbierto}
-          aria-controls="menu-perfil"
-          onClick={() => setMenuAbierto(true)}
-        >
-          <i className="bi bi-person-circle" aria-hidden={true}></i>
-          <span>Empleado</span>
-        </button>
-      </header>
-
-      <aside
-        className={`menu-perfil ${menuAbierto ? 'abierto' : ''}`}
-        id="menu-perfil"
-        aria-label="Menú de perfil"
-      >
-        <div className="menu-perfil-header">
-          <div>
-            <p className="eyebrow">Sesión de empleado</p>
-            <h2>Empleado</h2>
-          </div>
-          <button
-            type="button"
-            className="cerrar-menu"
-            id="cerrar-menu"
-            aria-label="Cerrar menú de perfil"
-            onClick={() => setMenuAbierto(false)}
-          >
-            <i className="bi bi-x-lg" aria-hidden={true}></i>
-          </button>
-        </div>
-        <nav className="navegacion-usuario" aria-label="Navegación del empleado">
-          <a href="#panel">
-            <i className="bi bi-grid-1x2" aria-hidden={true}></i>Panel de trabajo
-          </a>
-          <a href="#inventario">
-            <i className="bi bi-box-seam" aria-hidden={true}></i>Inventario
-          </a>
-          <a href="#pedidos">
-            <i className="bi bi-bag-check" aria-hidden={true}></i>Pedidos
-          </a>
-          <a href="#login" className="boton-salir">
-            <i className="bi bi-box-arrow-right" aria-hidden={true}></i>Cerrar sesión
-          </a>
-        </nav>
-      </aside>
-
-      {menuAbierto && (
-        <button
-          type="button"
-          className="capa-menu"
-          id="capa-menu"
-          aria-label="Cerrar menú de perfil"
-          onClick={() => setMenuAbierto(false)}
-        ></button>
-      )}
-
-      <nav className="categorias-usuario" aria-label="Categorías del catálogo">
-        {CATEGORIAS.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            className={categoriaActiva === cat ? 'activo' : ''}
-            onClick={() => setCategoriaActiva(cat)}
-          >
-            {cat}
-          </button>
-        ))}
-      </nav>
-
-      <main>
-        <section className="hero-usuario" id="catalogo">
-          <div>
-            <p className="eyebrow">Catálogo del empleado</p>
-            <h1>Consulta y registra pedidos</h1>
-            <p>Revisa los productos disponibles y da seguimiento a la operación diaria.</p>
-          </div>
-          <a href="#panel" className="boton-hero">
-            Ir al panel <i className="bi bi-arrow-right" aria-hidden={true}></i>
-          </a>
-        </section>
-
-        <section
-          className="catalogo-seccion"
-          id="productos"
-          aria-labelledby="titulo-productos"
-        >
-          <div className="seccion-encabezado">
+      <div className="panel-layout">
+        <main className="contenido-panel">
+          <div className="encabezado-contenido mb-4">
             <div>
-              <p className="eyebrow">Disponible en tienda</p>
-              <h2 id="titulo-productos">Productos del catálogo</h2>
+              <p className="eyebrow">Catálogo del empleado</p>
+              <h1>Productos disponibles</h1>
+              <p className="descripcion">
+                Consulta precios, categorías y disponibilidad en tienda.
+              </p>
             </div>
           </div>
 
-          <div className="productos-grid row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+          <div className="row g-3 align-items-center mb-4">
+            <div className="col-12 col-md-5">
+              <div className="input-group">
+                <span className="input-group-text bg-dark text-white border-dark">
+                  <i className="bi bi-search" aria-hidden={true}></i>
+                </span>
+                <input
+                  type="search"
+                  className="form-control border-dark"
+                  placeholder="Buscar producto..."
+                  value={busqueda}
+                  onChange={(e) => manejarBusqueda(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="col-12 col-md-7 d-flex flex-wrap gap-2">
+              {CATEGORIAS.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`btn btn-sm ${
+                    categoriaActiva === cat ? 'btn-dark' : 'btn-outline-dark'
+                  }`}
+                  onClick={() => manejarCambioCategoria(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
             {productosFiltrados.map((producto) => (
-              <ProductoCard key={producto.id} producto={producto} />
+              <div className="col" key={producto.id}>
+                <article className="card h-100 border-0 shadow-sm rounded-4">
+                  <div className="card-body d-flex flex-column justify-content-between p-4">
+                    <div>
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <span className="badge bg-dark">{producto.categoria}</span>
+                        <small className="text-muted">Stock: {producto.stock}</small>
+                      </div>
+                      <h2 className="h5 fw-bold mb-2">{producto.nombre}</h2>
+                      <p className="text-muted small mb-3">{producto.descripcion}</p>
+                    </div>
+
+                    <div className="d-flex justify-content-between align-items-center pt-3 border-top">
+                      <span className="fw-bold fs-5">{producto.precio}</span>
+                      <button
+                        type="button"
+                        className="btn btn-outline-dark btn-sm"
+                        onClick={() =>
+                          console.log('[GET /api/empleado/producto]', producto)
+                        }
+                      >
+                        Ver detalle
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </div>
             ))}
           </div>
-        </section>
-      </main>
+        </main>
+      </div>
     </>
   );
 }

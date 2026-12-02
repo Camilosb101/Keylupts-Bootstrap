@@ -1,12 +1,15 @@
-// Pertenece a: Clase 04
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Home from './pages/Home';
 import ProtectedRoute from './routes/ProtectedRoute';
-import DashboardLayout from './layouts/DashboardLayout';
-import DashboardHome from './pages/DashboardHome';
 import EmpleadoPanelPage from './pages/EmpleadoPanelPage';
 import CatalogoEmpleadoPage from './pages/CatalogoEmpleadoPage';
+import InventarioEmpleadoPage from './pages/InventarioEmpleadoPage';
+import PedidosEmpleadoPage from './pages/PedidosEmpleadoPage';
+import AdminPanelPage from './pages/AdminPanelPage';
+import CatalogoAdminPage from './pages/CatalogoAdminPage';
+import PerfilesAdminPage from './pages/PerfilesAdminPage';
+import ReportesAdminPage from './pages/ReportesAdminPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -16,13 +19,21 @@ export default function App() {
       <Route path="/login" element={<Login />} />
 
       <Route element={<ProtectedRoute />}>
+        {/* Rutas Empleado */}
         <Route path="/empleado" element={<EmpleadoPanelPage />} />
         <Route path="/empleado/catalogo" element={<CatalogoEmpleadoPage />} />
+        <Route path="/empleado/inventario" element={<InventarioEmpleadoPage />} />
+        <Route path="/empleado/pedidos" element={<PedidosEmpleadoPage />} />
 
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<DashboardHome />} />
-          {/* Próximas clases: usuarios, categorias, productos, inventario, pedidos */}
-        </Route>
+        {/* Rutas Administrador */}
+        <Route path="/admin" element={<AdminPanelPage />} />
+        <Route path="/admin/catalogo" element={<CatalogoAdminPage />} />
+        <Route path="/admin/inventario" element={<InventarioEmpleadoPage rol="admin" />} />
+        <Route path="/admin/pedidos" element={<PedidosEmpleadoPage rol="admin" />} />
+        <Route path="/admin/perfiles" element={<PerfilesAdminPage />} />
+        <Route path="/admin/reportes" element={<ReportesAdminPage />} />
+        {/* Redirección del dashboard antiguo */}
+        <Route path="/dashboard/*" element={<Navigate to="/admin" replace />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

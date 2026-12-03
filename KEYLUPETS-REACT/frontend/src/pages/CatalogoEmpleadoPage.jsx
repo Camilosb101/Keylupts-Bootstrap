@@ -58,6 +58,7 @@ const CATEGORIAS = ['Todo', 'Comida', 'Accesorios', 'Juguetes', 'Salud'];
 function CatalogoEmpleadoPage() {
   const [busqueda, setBusqueda] = useState('');
   const [categoriaActiva, setCategoriaActiva] = useState('Todo');
+  const [productoSeleccionado, setProductoSeleccionado] = useState(null);
 
   const manejarCambioCategoria = (cat) => {
     setCategoriaActiva(cat);
@@ -67,6 +68,15 @@ function CatalogoEmpleadoPage() {
   const manejarBusqueda = (texto) => {
     setBusqueda(texto);
     console.log('[GET /api/empleado/catalogo] Búsqueda:', texto);
+  };
+
+  const abrirDetalle = (producto) => {
+    console.log('[GET /api/empleado/producto]', producto);
+    setProductoSeleccionado(producto);
+  };
+
+  const cerrarDetalle = () => {
+    setProductoSeleccionado(null);
   };
 
   const productosFiltrados = PRODUCTOS_INICIALES.filter((item) => {
@@ -145,9 +155,7 @@ function CatalogoEmpleadoPage() {
                       <button
                         type="button"
                         className="btn btn-outline-dark btn-sm"
-                        onClick={() =>
-                          console.log('[GET /api/empleado/producto]', producto)
-                        }
+                        onClick={() => abrirDetalle(producto)}
                       >
                         Ver detalle
                       </button>
@@ -159,6 +167,78 @@ function CatalogoEmpleadoPage() {
           </div>
         </main>
       </div>
+
+      {productoSeleccionado && (
+        <div
+          className="modal d-block"
+          tabIndex="-1"
+          role="dialog"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)' }}
+          onClick={cerrarDetalle}
+        >
+          <div
+            className="modal-dialog modal-dialog-centered"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-content border-0 shadow rounded-4">
+              <div className="modal-header bg-dark text-white rounded-top-4">
+                <div>
+                  <small className="text-white-50 d-block">
+                    Código: {productoSeleccionado.id}
+                  </small>
+                  <h5 className="modal-title fw-bold">
+                    {productoSeleccionado.nombre}
+                  </h5>
+                </div>
+                <button
+                  type="button"
+                  className="btn-close btn-close-white"
+                  aria-label="Cerrar"
+                  onClick={cerrarDetalle}
+                ></button>
+              </div>
+
+              <div className="modal-body p-4">
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <span className="badge bg-dark">
+                    {productoSeleccionado.categoria}
+                  </span>
+                  <span
+                    className={`badge ${
+                      productoSeleccionado.stock <= 8
+                        ? 'bg-warning text-dark'
+                        : 'bg-secondary'
+                    }`}
+                  >
+                    Stock disponible: {productoSeleccionado.stock} unidades
+                  </span>
+                </div>
+
+                <p className="text-muted mb-4">
+                  {productoSeleccionado.descripcion}
+                </p>
+
+                <div className="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                  <span className="text-muted fw-semibold">Precio unitario:</span>
+                  <span className="fs-4 fw-bold">
+                    {productoSeleccionado.precio}
+                  </span>
+                </div>
+              </div>
+
+              <div className="modal-footer border-0 pt-0 px-4 pb-4">
+                <button
+                  type="button"
+                  className="btn btn-dark w-100"
+                  onClick={cerrarDetalle}
+                >
+                  Cerrar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

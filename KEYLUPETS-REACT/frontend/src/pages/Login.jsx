@@ -49,6 +49,8 @@ function Login() {
     // 4. Redirigir según el rol
     if (usuarioValido.rol === 'empleado') {
       navigate('/empleado', { replace: true });
+    } else if (usuarioValido.rol === 'usuario') { // <--- NUEVO
+      navigate('/usuario', { replace: true });    // <--- NUEVO
     } else {
       navigate('/dashboard', { replace: true });
     }

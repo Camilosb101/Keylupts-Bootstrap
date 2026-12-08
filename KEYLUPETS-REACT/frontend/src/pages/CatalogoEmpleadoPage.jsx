@@ -1,77 +1,40 @@
 import { useState } from 'react';
 import SidebarEmpleado from '../components/common/SidebarEmpleado';
+import {
+  CATEGORIAS,
+  obtenerProductos,
+  formatearPrecio,
+} from '../data/productosData';
 import './empleado.css';
 
-const PRODUCTOS_INICIALES = [
-  {
-    id: 'PROD-01',
-    nombre: 'Alimento para gato',
-    categoria: 'Comida',
-    descripcion: 'Nutrición completa para mantenerlo activo.',
-    precio: '$18.500',
-    stock: 24,
-  },
-  {
-    id: 'PROD-02',
-    nombre: 'Alimento para perro',
-    categoria: 'Comida',
-    descripcion: 'Comida balanceada para perros adultos.',
-    precio: '$24.900',
-    stock: 15,
-  },
-  {
-    id: 'PROD-03',
-    nombre: 'Collar para gato',
-    categoria: 'Accesorios',
-    descripcion: 'Diseño cómodo y resistente para diario.',
-    precio: '$12.300',
-    stock: 8,
-  },
-  {
-    id: 'PROD-04',
-    nombre: 'Pelota interactiva',
-    categoria: 'Juguetes',
-    descripcion: 'Ideal para actividad y entretenimiento.',
-    precio: '$9.800',
-    stock: 30,
-  },
-  {
-    id: 'PROD-05',
-    nombre: 'Vitamina para mascota',
-    categoria: 'Salud',
-    descripcion: 'Complemento para bienestar y energía.',
-    precio: '$15.700',
-    stock: 5,
-  },
-  {
-    id: 'PROD-06',
-    nombre: 'Cama para perro',
-    categoria: 'Accesorios',
-    descripcion: 'Confort para descanso y relajación.',
-    precio: '$32.400',
-    stock: 11,
-  },
-];
-
-const CATEGORIAS = ['Todo', 'Comida', 'Accesorios', 'Juguetes', 'Salud'];
+function obtenerBadgeStock(stock) {
+  if (stock <= 0) {
+    return { texto: 'Agotado', clase: 'bg-danger' };
+  }
+  if (stock <= 3) {
+    return { texto: `Últimas ${stock} uds.`, clase: 'bg-danger' };
+  }
+  if (stock <= 10) {
+    return { texto: `Stock limitado (${stock})`, clase: 'bg-warning text-dark' };
+  }
+  return { texto: `Stock: ${stock}`, clase: 'bg-success' };
+}
 
 function CatalogoEmpleadoPage() {
+  const [productos] = useState(() => obtenerProductos());
   const [busqueda, setBusqueda] = useState('');
   const [categoriaActiva, setCategoriaActiva] = useState('Todo');
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
 
   const manejarCambioCategoria = (cat) => {
     setCategoriaActiva(cat);
-    console.log('[GET /api/empleado/catalogo] Filtro categoría:', cat);
   };
 
   const manejarBusqueda = (texto) => {
     setBusqueda(texto);
-    console.log('[GET /api/empleado/catalogo] Búsqueda:', texto);
   };
 
   const abrirDetalle = (producto) => {
-    console.log('[GET /api/empleado/producto]', producto);
     setProductoSeleccionado(producto);
   };
 
@@ -79,7 +42,12 @@ function CatalogoEmpleadoPage() {
     setProductoSeleccionado(null);
   };
 
-  const productosFiltrados = PRODUCTOS_INICIALES.filter((item) => {
+  // Solo se publican en catálogo los productos aprobados
+  const productosPublicados = productos.filter(
+    (item) => item.estado !== 'pendiente'
+  );
+
+  const productosFiltrados = productosPublicados.filter((item) => {
     const coincideCategoria =
       categoriaActiva === 'Todo' || item.categoria === categoriaActiva;
     const coincideTexto = item.nombre
@@ -99,7 +67,7 @@ function CatalogoEmpleadoPage() {
               <p className="eyebrow">Catálogo del empleado</p>
               <h1>Productos disponibles</h1>
               <p className="descripcion">
-                Consulta precios, categorías y disponibilidad en tienda.
+                Consulta precios, categorías y disponibilidad sincronizada con inventario.
               </p>
             </div>
           </div>
@@ -137,33 +105,40 @@ function CatalogoEmpleadoPage() {
           </div>
 
           <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            {productosFiltrados.map((producto) => (
-              <div className="col" key={producto.id}>
-                <article className="card h-100 border-0 shadow-sm rounded-4">
-                  <div className="card-body d-flex flex-column justify-content-between p-4">
-                    <div>
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <span className="badge bg-dark">{producto.categoria}</span>
-                        <small className="text-muted">Stock: {producto.stock}</small>
+            {productosFiltrados.map((producto) => {
+              const badgeStock = obtenerBadgeStock(producto.stock);
+              return (
+                <div className="col" key={producto.id}>
+                  <article className="card h-100 border-0 shadow-sm rounded-4">
+                    <div className="card-body d-flex flex-column justify-content-between p-4">
+                      <div>
+                        <div className="d-flex justify-content-between align-items-center mb-2 gap-2">
+                          <span className="badge bg-dark">{producto.categoria}</span>
+                          <span className={`badge ${badgeStock.clase}`}>
+                            {badgeStock.texto}
+                          </span>
+                        </div>
+                        <h2 className="h5 fw-bold mb-2">{producto.nombre}</h2>
+                        <p className="text-muted small mb-3">{producto.descripcion}</p>
                       </div>
-                      <h2 className="h5 fw-bold mb-2">{producto.nombre}</h2>
-                      <p className="text-muted small mb-3">{producto.descripcion}</p>
-                    </div>
 
-                    <div className="d-flex justify-content-between align-items-center pt-3 border-top">
-                      <span className="fw-bold fs-5">{producto.precio}</span>
-                      <button
-                        type="button"
-                        className="btn btn-outline-dark btn-sm"
-                        onClick={() => abrirDetalle(producto)}
-                      >
-                        Ver detalle
-                      </button>
+                      <div className="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span className="fw-bold fs-5">
+                          {formatearPrecio(producto.precio)}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark btn-sm"
+                          onClick={() => abrirDetalle(producto)}
+                        >
+                          Ver detalle
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              </div>
-            ))}
+                  </article>
+                </div>
+              );
+            })}
           </div>
         </main>
       </div>
@@ -205,12 +180,10 @@ function CatalogoEmpleadoPage() {
                   </span>
                   <span
                     className={`badge ${
-                      productoSeleccionado.stock <= 8
-                        ? 'bg-warning text-dark'
-                        : 'bg-secondary'
+                      obtenerBadgeStock(productoSeleccionado.stock).clase
                     }`}
                   >
-                    Stock disponible: {productoSeleccionado.stock} unidades
+                    {obtenerBadgeStock(productoSeleccionado.stock).texto}
                   </span>
                 </div>
 
@@ -221,7 +194,7 @@ function CatalogoEmpleadoPage() {
                 <div className="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
                   <span className="text-muted fw-semibold">Precio unitario:</span>
                   <span className="fs-4 fw-bold">
-                    {productoSeleccionado.precio}
+                    {formatearPrecio(productoSeleccionado.precio)}
                   </span>
                 </div>
               </div>

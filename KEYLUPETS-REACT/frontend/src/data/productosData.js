@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // Catálogo centralizado de 24 productos (6 por categoría) para KeyluPets.
 // Conserva PROD-01 a PROD-06 con los mismos datos base de CatalogoEmpleadoPage.
 
@@ -5,6 +6,11 @@ export const CATEGORIAS_PRODUCTOS = ['Todo', 'Comida', 'Accesorios', 'Juguetes',
 
 export const PRODUCTOS_KEYLUPETS = [
   // ==================== PRODUCTOS BASE DEL EQUIPO (PROD-01 a PROD-06) ====================
+=======
+export const CATEGORIAS = ['Todo', 'Comida', 'Accesorios', 'Juguetes', 'Salud'];
+
+export const PRODUCTOS_BASE = [
+>>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   {
     id: 'PROD-01',
     nombre: 'Alimento para gato',
@@ -12,7 +18,11 @@ export const PRODUCTOS_KEYLUPETS = [
     descripcion: 'Nutrición completa para mantenerlo activo.',
     precio: 18500,
     stock: 24,
+<<<<<<< HEAD
     imagen: '/img/productos/alimento-gato.jpg',
+=======
+    estado: 'aprobado',
+>>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-02',
@@ -21,7 +31,11 @@ export const PRODUCTOS_KEYLUPETS = [
     descripcion: 'Comida balanceada para perros adultos.',
     precio: 24900,
     stock: 15,
+<<<<<<< HEAD
     imagen: '/img/productos/alimento-perro.jpg',
+=======
+    estado: 'aprobado',
+>>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-03',
@@ -30,7 +44,11 @@ export const PRODUCTOS_KEYLUPETS = [
     descripcion: 'Diseño cómodo y resistente para diario.',
     precio: 12300,
     stock: 8,
+<<<<<<< HEAD
     imagen: '/img/productos/Collar para gato.jpg',
+=======
+    estado: 'aprobado',
+>>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-04',
@@ -39,7 +57,11 @@ export const PRODUCTOS_KEYLUPETS = [
     descripcion: 'Ideal para actividad y entretenimiento.',
     precio: 9800,
     stock: 30,
+<<<<<<< HEAD
     imagen: '/img/productos/Pelota interactiva.jpg',
+=======
+    estado: 'aprobado',
+>>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-05',
@@ -48,7 +70,11 @@ export const PRODUCTOS_KEYLUPETS = [
     descripcion: 'Complemento para bienestar y energía.',
     precio: 15700,
     stock: 5,
+<<<<<<< HEAD
     imagen: '/img/productos/Vitamina para mascota.jpg',
+=======
+    estado: 'aprobado',
+>>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-06',
@@ -57,6 +83,7 @@ export const PRODUCTOS_KEYLUPETS = [
     descripcion: 'Confort para descanso y relajación.',
     precio: 32400,
     stock: 11,
+<<<<<<< HEAD
     imagen: '/img/productos/Cama para perro.jpg',
   },
 
@@ -238,4 +265,59 @@ export function formatearPrecio(valor) {
     currency: 'COP',
     maximumFractionDigits: 0,
   }).format(valor);
+=======
+    estado: 'aprobado',
+  },
+  {
+    id: 'PROD-07',
+    nombre: 'Arena sanitaria para gato',
+    categoria: 'Accesorios',
+    descripcion: 'Control de olores y rápida aglomeración.',
+    precio: 21000,
+    stock: 3,
+    estado: 'aprobado',
+  },
+  {
+    id: 'PROD-08',
+    nombre: 'Shampoo antipulgas',
+    categoria: 'Salud',
+    descripcion: 'Limpieza suave y protección para el pelaje.',
+    precio: 19500,
+    stock: 2,
+    estado: 'aprobado',
+  },
+  {
+    id: 'PROD-09',
+    nombre: 'Snacks dentales para perro',
+    categoria: 'Comida',
+    descripcion: 'Ayuda a reducir el sarro y refrescar el aliento.',
+    precio: 14200,
+    stock: 0,
+    estado: 'aprobado',
+  },
+];
+
+const STORAGE_KEY = 'keylupets_productos_v1';
+
+export function formatearPrecio(precio) {
+  if (typeof precio === 'string') return precio;
+  return `$${Number(precio || 0).toLocaleString('es-CO')}`;
+}
+
+export function obtenerProductos() {
+  try {
+    const guardados = localStorage.getItem(STORAGE_KEY);
+    if (guardados) {
+      return JSON.parse(guardados);
+    }
+  } catch (error) {
+    console.error('Error leyendo productos:', error);
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(PRODUCTOS_BASE));
+  return PRODUCTOS_BASE;
+}
+
+export function guardarProductos(lista) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+>>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
 }

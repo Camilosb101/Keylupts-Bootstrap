@@ -69,6 +69,15 @@ function SidebarEmpleado({ activa = 'panel' }) {
           <i className="bi bi-bag" aria-hidden={true}></i>
           <span>Pedidos</span>
         </Link>
+
+        <Link
+          to="/empleado/proveedores"
+          className={`opcion-navegacion ${activa === 'proveedores' ? 'activa' : ''}`}
+          aria-current={activa === 'proveedores' ? 'page' : undefined}
+        >
+          <i className="bi bi-truck" aria-hidden={true}></i>
+          <span>Gestión de proveedores</span>
+        </Link>
       </aside>
     </>
   );

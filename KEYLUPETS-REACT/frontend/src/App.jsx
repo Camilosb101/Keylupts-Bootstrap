@@ -6,6 +6,7 @@ import EmpleadoPanelPage from './pages/EmpleadoPanelPage';
 import CatalogoEmpleadoPage from './pages/CatalogoEmpleadoPage';
 import InventarioEmpleadoPage from './pages/InventarioEmpleadoPage';
 import PedidosEmpleadoPage from './pages/PedidosEmpleadoPage';
+import ProveedoresEmpleadoPage from './pages/ProveedoresEmpleadoPage';
 import AdminPanelPage from './pages/AdminPanelPage';
 import CatalogoAdminPage from './pages/CatalogoAdminPage';
 import PerfilesAdminPage from './pages/PerfilesAdminPage';
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/empleado/catalogo" element={<CatalogoEmpleadoPage />} />
         <Route path="/empleado/inventario" element={<InventarioEmpleadoPage />} />
         <Route path="/empleado/pedidos" element={<PedidosEmpleadoPage />} />
+        <Route path="/empleado/proveedores" element={<ProveedoresEmpleadoPage />} />
 
         {/* Rutas Administrador */}
         <Route path="/admin" element={<AdminPanelPage />} />

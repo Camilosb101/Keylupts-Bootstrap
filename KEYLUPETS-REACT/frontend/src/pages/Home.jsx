@@ -4,9 +4,9 @@ import './home.css';
 function Home() {
   return (
     <main className="inicio-pagina">
-     <header className="barra-marca">
+      <header className="barra-marca">
         <Link to="/" className="marca" aria-label="Inicio KeyluPets">
-    <img
+          <img
             src="/img/keylupets.png"
             alt="Logo de KeyluPets"
             style={{ height: '170px', width: 'auto' }}

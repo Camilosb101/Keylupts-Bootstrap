@@ -1,19 +1,32 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Login.css';
 
-// Usuarios de prueba (sin base de datos)
-const USUARIOS_PRUEBA = [
-  { correo: 'admin@keylupets.com', contrasena: '123', rol: 'admin', nombre: 'Administrador' },
-  { correo: 'empleado@keylupets.com', contrasena: '123', rol: 'empleado', nombre: 'Empleado' },
-  { correo: 'usuario@keylupets.com', contrasena: '123', rol: 'usuario', nombre: 'Usuario' },
+// Usuarios base por defecto siguiendo la regla de dominios
+const USUARIOS_BASE = [
+  { correo: 'admin@admin.com', contrasena: '123', rol: 'admin', nombre: 'Administrador' },
+  { correo: 'empleado@empleado.com', contrasena: '123', rol: 'empleado', nombre: 'Empleado' },
+  { correo: 'usuario@gmail.com', contrasena: '123', rol: 'usuario', nombre: 'Usuario' },
 ];
+
+// Regla automática: @admin -> admin | @empleado -> empleado | correo personal -> usuario
+export const obtenerRolPorCorreo = (correo) => {
+  const correoLimpio = correo.trim().toLowerCase();
+  const dominio = correoLimpio.split('@')[1] || '';
+
+  if (dominio.startsWith('admin')) {
+    return 'admin';
+  }
+  if (dominio.startsWith('empleado')) {
+    return 'empleado';
+  }
+  return 'usuario';
+};
 
 function Login() {
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
-  const [rol, setRol] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const { setUsuario } = useAuth();
@@ -22,48 +35,55 @@ function Login() {
     e.preventDefault();
     setError('');
 
-    // 1. Validar que el usuario exista con ese correo, contraseña y rol
-    const usuarioValido = USUARIOS_PRUEBA.find(
-      (u) => u.correo === correo && u.contrasena === contrasena && u.rol === rol
+    const correoNormalizado = correo.trim().toLowerCase();
+
+    // Combinar usuarios base con los creados desde Crear Cuenta
+    const guardados = JSON.parse(localStorage.getItem('usuariosRegistrados')) || [];
+    const todosLosUsuarios = [...USUARIOS_BASE, ...guardados];
+
+    const usuarioValido = todosLosUsuarios.find(
+      (u) => u.correo.toLowerCase() === correoNormalizado && u.contrasena === contrasena
     );
 
     if (!usuarioValido) {
-      setError('Correo, contraseña o rol incorrectos.');
+      setError('Correo o contraseña incorrectos.');
       return;
     }
 
-    // 2. Generar un token simulado
-    const tokenSimulado = btoa(`${usuarioValido.correo}:${usuarioValido.rol}:${Date.now()}`);
+    // Asignar permisos según el dominio del correo
+    const rolAsignado = obtenerRolPorCorreo(usuarioValido.correo);
 
+    const tokenSimulado = btoa(`${usuarioValido.correo}:${rolAsignado}:${Date.now()}`);
     const datosUsuario = {
       nombre: usuarioValido.nombre,
       correo: usuarioValido.correo,
-      rol: usuarioValido.rol,
+      rol: rolAsignado,
     };
 
-    // 3. Guardar en localStorage y avisarle a AuthContext
     localStorage.setItem('token', tokenSimulado);
     localStorage.setItem('usuario', JSON.stringify(datosUsuario));
     setUsuario(datosUsuario);
 
-    // 4. Redirigir según el rol
-    if (usuarioValido.rol === 'empleado') {
+    // Redirección exacta según App.jsx
+    if (rolAsignado === 'admin') {
+      navigate('/admin', { replace: true });
+    } else if (rolAsignado === 'empleado') {
       navigate('/empleado', { replace: true });
     } else {
-      navigate('/dashboard', { replace: true });
+      navigate('/', { replace: true });
     }
   };
 
   return (
     <main className="login-page">
       <header className="brand-header">
-        <a href="#top" className="brand-link" aria-label="Inicio KeyluPets">
+        <Link to="/" className="brand-link" aria-label="Inicio KeyluPets">
           <img
             src="/img/keylupets.png"
             alt="Logo de KeyluPets"
             style={{ height: '170px', width: 'auto' }}
           />
-        </a>
+        </Link>
         <p>¡Bienvenido de vuelta! Inicia sesión en tu cuenta</p>
       </header>
 
@@ -87,7 +107,7 @@ function Login() {
               id="correo"
               name="correo"
               className="form-control"
-              placeholder="Ej: admin@keylupets.com"
+              placeholder="Ej: usuario@gmail.com"
               autoComplete="email"
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
@@ -105,7 +125,7 @@ function Login() {
               id="contrasena"
               name="contrasena"
               className="form-control"
-              placeholder="Ingresa tu contraseña (123)"
+              placeholder="Ingresa tu contraseña"
               autoComplete="current-password"
               value={contrasena}
               onChange={(e) => setContrasena(e.target.value)}
@@ -113,39 +133,28 @@ function Login() {
             />
           </div>
 
-          <a href="#seleccion-rol" className="enlace-ayuda">
+          <Link to="/recuperar" className="enlace-ayuda">
             ¿Olvidaste tu contraseña?
-          </a>
+          </Link>
 
-          <div className="seleccion-rol" id="seleccion-rol">
-            <h2>Selecciona cómo deseas ingresar</h2>
-            <p>Elige el rol que utilizarás para acceder al sistema.</p>
-            <div className="botones-rol">
-              <button
-                type="submit"
-                className="boton-rol boton-admin"
-                onClick={() => setRol('admin')}
-              >
-                <i className="bi bi-shield-lock" aria-hidden="true"></i>
-                Administrador
-              </button>
-              <button
-                type="submit"
-                className="boton-rol boton-empleado"
-                onClick={() => setRol('empleado')}
-              >
-                <i className="bi bi-person-badge" aria-hidden="true"></i>
-                Empleado
-              </button>
-              <button
-                type="submit"
-                className="boton-rol boton-usuario"
-                onClick={() => setRol('usuario')}
-              >
-                <i className="bi bi-person" aria-hidden="true"></i>
-                Usuario
-              </button>
-            </div>
+          <div className="botones-rol mt-3">
+            <button type="submit" className="boton-rol boton-admin">
+              <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+              Iniciar Sesión
+            </button>
+          </div>
+
+          <div className="text-center mt-3 pt-3 border-top">
+            <span className="text-muted" style={{ fontSize: '0.9rem' }}>
+              ¿No tienes una cuenta?{' '}
+            </span>
+            <Link
+              to="/registro"
+              className="fw-semibold text-decoration-none"
+              style={{ fontSize: '0.9rem' }}
+            >
+              Crear cuenta
+            </Link>
           </div>
         </form>
       </section>

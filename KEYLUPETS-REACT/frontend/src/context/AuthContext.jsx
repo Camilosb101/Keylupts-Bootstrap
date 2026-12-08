@@ -1,4 +1,4 @@
-// Pertenece a: Clase 03
+
 import { createContext, useContext, useState, useEffect } from 'react';
 import { iniciarSesion } from '../api/authService';
 

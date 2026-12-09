@@ -5,7 +5,7 @@ import SidebarUsuario from '../../components/common/SidebarUsuario';
 import CarritoPanel from '../../components/usuario/CarritoPanel';
 import {
   CATEGORIAS_PRODUCTOS,
-  PRODUCTOS_KEYLUPETS,
+  obtenerProductos,
   MASCOTAS_DISPONIBLES,
   formatearPrecio,
   ajustarStockPorId,
@@ -311,7 +311,11 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   };
 
   // Filtrado y ordenamiento de productos
-  const productosFiltrados = PRODUCTOS_KEYLUPETS.filter((item) => {
+  // El catálogo se lee del estado central (lo que edita el admin se refleja aquí)
+  const productosFiltrados = obtenerProductos().filter((item) => {
+    // Oculta los productos marcados como no visibles por el administrador
+    if (item.visible === false) return false;
+
     // Si estamos en la vista por mascota, solo deja pasar los productos de esa mascota
     const coincideMascota =
       vista !== 'mascota' ||
@@ -334,7 +338,8 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
     if (orden === 'precio-asc') return a.precio - b.precio;
     if (orden === 'precio-desc') return b.precio - a.precio;
     if (orden === 'nombre-asc') return a.nombre.localeCompare(b.nombre, 'es');
-    return 0;
+    // En "destacados", los productos marcados como destacado van primero
+    return (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0);
   });
 
   const hayFiltrosActivos =
@@ -598,9 +603,18 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                             <div className="pt-3 border-top">
                               {/* Precio destacado */}
                               <div className="mb-3">
-                                <span className="fw-bold fs-4">
-                                  {formatearPrecio(producto.precio)}
-                                </span>
+                                {producto.precioOferta > 0 ? (
+                                  <span className="fw-bold fs-4">
+                                    <span className="text-decoration-line-through text-muted fs-6 me-2">
+                                      {formatearPrecio(producto.precio)}
+                                    </span>
+                                    {formatearPrecio(producto.precioOferta)}
+                                  </span>
+                                ) : (
+                                  <span className="fw-bold fs-4">
+                                    {formatearPrecio(producto.precio)}
+                                  </span>
+                                )}
                               </div>
 
                               {/* Selector de cantidad + Botón agregar */}

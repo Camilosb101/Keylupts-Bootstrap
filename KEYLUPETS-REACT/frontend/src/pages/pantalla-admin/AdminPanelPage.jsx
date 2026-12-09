@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
+import ModalPin from '../../components/common/ModalPin';
 import { obtenerProductos, formatearPrecio, CATEGORIAS } from '../../data/productosData';
 import { obtenerPedidos } from '../compartido-empleado-admin/PedidosEmpleadoPage';
 import '../compartido-usuario-empleado-admin/empleado.css';
@@ -103,12 +104,20 @@ function AdminPanelPage() {
   const pedidosRecientes = pedidos.slice(0, 5);
   const etiquetaRango = rango === 'hoy' ? 'Hoy' : 'Este mes';
 
-  // Guarda el nuevo PIN
+  // Acción crítica pendiente de confirmar con PIN
+  const [accionCritica, setAccionCritica] = useState(null);
+
+  // Cambiar el PIN requiere confirmar con el PIN/contraseña actual
   const guardarPin = () => {
     const limpio = (pin || '').trim();
     if (limpio.length < 3) return;
-    localStorage.setItem(STORAGE_PIN, limpio);
-    setEditandoPin(false);
+    setAccionCritica({
+      descripcion: 'Vas a cambiar el PIN de autorización del administrador.',
+      ejecutar: () => {
+        localStorage.setItem(STORAGE_PIN, limpio);
+        setEditandoPin(false);
+      },
+    });
   };
 
   return (
@@ -422,6 +431,18 @@ function AdminPanelPage() {
           </section>
         </main>
       </div>
+
+      {/* Modal de confirmación por PIN para cambiar el PIN */}
+      {accionCritica && (
+        <ModalPin
+          descripcion={accionCritica.descripcion}
+          onCancelar={() => setAccionCritica(null)}
+          onConfirmar={() => {
+            accionCritica.ejecutar();
+            setAccionCritica(null);
+          }}
+        />
+      )}
     </>
   );
 }

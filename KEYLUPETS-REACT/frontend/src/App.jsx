@@ -18,6 +18,7 @@ import CatalogoAdminPage from './pages/pantalla-admin/CatalogoAdminPage';
 import PerfilesAdminPage from './pages/pantalla-admin/PerfilesAdminPage';
 import ReportesAdminPage from './pages/pantalla-admin/ReportesAdminPage';
 import AutorizacionesAdminPage from './pages/pantalla-admin/AutorizacionesAdminPage';
+import BloqueoSeccion from './components/common/BloqueoSeccion';
 // Páginas del usuario / cliente
 import UsuarioCatalogoPage from './pages/pantalla-usuario/UsuarioCatalogoPage';
 import MisMascotasPage from './pages/pantalla-usuario/MisMascotasPage';
@@ -42,12 +43,40 @@ export default function App() {
         {/* Rutas Administrador */}
         <Route path="/admin" element={<AdminPanelPage />} />
         <Route path="/admin/catalogo" element={<CatalogoAdminPage />} />
-        <Route path="/admin/inventario" element={<InventarioEmpleadoPage rol="admin" />} />
+        <Route
+          path="/admin/inventario"
+          element={
+            <BloqueoSeccion titulo="Acceso Protegido — Inventario">
+              <InventarioEmpleadoPage rol="admin" />
+            </BloqueoSeccion>
+          }
+        />
         <Route path="/admin/pedidos" element={<PedidosEmpleadoPage rol="admin" />} />
         <Route path="/admin/proveedores" element={<ProveedoresEmpleadoPage rol="admin" />} />
-        <Route path="/admin/autorizaciones" element={<AutorizacionesAdminPage />} />
-        <Route path="/admin/perfiles" element={<PerfilesAdminPage />} />
-        <Route path="/admin/reportes" element={<ReportesAdminPage />} />
+        <Route
+          path="/admin/autorizaciones"
+          element={
+            <BloqueoSeccion titulo="Acceso Protegido — Autorizaciones">
+              <AutorizacionesAdminPage />
+            </BloqueoSeccion>
+          }
+        />
+        <Route
+          path="/admin/perfiles"
+          element={
+            <BloqueoSeccion titulo="Acceso Protegido — Equipo y empleados">
+              <PerfilesAdminPage />
+            </BloqueoSeccion>
+          }
+        />
+        <Route
+          path="/admin/reportes"
+          element={
+            <BloqueoSeccion titulo="Acceso Protegido — Reportes">
+              <ReportesAdminPage />
+            </BloqueoSeccion>
+          }
+        />
 
         {/* Rutas Usuario / Cliente - NUEVO (2) */}
         <Route path="/usuario" element={<UsuarioCatalogoPage vista="catalogo" />} />

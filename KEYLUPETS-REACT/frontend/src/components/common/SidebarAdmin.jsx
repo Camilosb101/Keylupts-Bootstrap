@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { bloquearSesion } from '../../utils/seguridadAdmin';
 import '../../pages/compartido-usuario-empleado-admin/empleado.css';
 
 // Cuenta cuántas autorizaciones hay pendientes (ingresos + solicitudes de pedidos)
@@ -24,6 +25,15 @@ function contarPendientes() {
 
 function SidebarAdmin({ activa = 'panel' }) {
   const totalPendientes = contarPendientes();
+  const navigate = useNavigate();
+
+  // Bloquea la sesión admin al instante y vuelve al panel principal
+  const bloquearSesionAdmin = () => {
+    bloquearSesion();
+    navigate('/admin');
+    // Recarga para que las secciones protegidas vuelvan a pedir verificación
+    window.location.reload();
+  };
 
   return (
     <>
@@ -50,6 +60,16 @@ function SidebarAdmin({ activa = 'panel' }) {
           <span>
             <i className="bi bi-shield-lock" aria-hidden={true}></i> Admin KeyluPets
           </span>
+          {/* Bloquea de nuevo las secciones protegidas con un clic */}
+          <button
+            type="button"
+            className="boton-salir"
+            onClick={bloquearSesionAdmin}
+            title="Volver a proteger todas las secciones"
+          >
+            <i className="bi bi-lock-fill me-1"></i>
+            Bloquear sesión admin
+          </button>
           <Link to="/login" className="boton-salir">
             Cerrar sesión
           </Link>

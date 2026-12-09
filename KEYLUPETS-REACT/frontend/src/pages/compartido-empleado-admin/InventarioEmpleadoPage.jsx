@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import SidebarEmpleado from '../../components/common/SidebarEmpleado';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
+import ModalPin from '../../components/common/ModalPin';
 import {
   CATEGORIAS,
   obtenerProductos,
@@ -121,13 +122,21 @@ function InventarioEmpleadoPage({ rol = 'empleado' }) {
     }
   };
 
-  // Guarda el nuevo PIN del administrador
+  // Acción crítica pendiente de confirmar con PIN (cambiar el PIN)
+  const [accionCritica, setAccionCritica] = useState(null);
+
+  // Cambiar el PIN del administrador requiere confirmar con el PIN actual
   const guardarPin = () => {
     const limpio = (pinAdmin || '').trim();
     if (limpio.length < 3) return;
-    localStorage.setItem(STORAGE_PIN, limpio);
-    setAvisoAutorizado('PIN de administrador actualizado.');
-    setTimeout(() => setAvisoAutorizado(''), 2500);
+    setAccionCritica({
+      descripcion: 'Vas a cambiar el PIN de autorización del administrador.',
+      ejecutar: () => {
+        localStorage.setItem(STORAGE_PIN, limpio);
+        setAvisoAutorizado('PIN de administrador actualizado.');
+        setTimeout(() => setAvisoAutorizado(''), 2500);
+      },
+    });
   };
 
   // Guarda el stock editado directamente (durante un conteo físico)
@@ -767,6 +776,18 @@ function InventarioEmpleadoPage({ rol = 'empleado' }) {
           </div>
         </main>
       </div>
+
+      {/* Modal de confirmación por PIN para cambiar el PIN de autorización */}
+      {accionCritica && (
+        <ModalPin
+          descripcion={accionCritica.descripcion}
+          onCancelar={() => setAccionCritica(null)}
+          onConfirmar={() => {
+            accionCritica.ejecutar();
+            setAccionCritica(null);
+          }}
+        />
+      )}
 
       {/* Aviso verde flotante de acción autorizada */}
       {avisoAutorizado && (

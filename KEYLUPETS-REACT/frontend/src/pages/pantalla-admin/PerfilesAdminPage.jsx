@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
+import ModalPin from '../../components/common/ModalPin';
 import '../compartido-usuario-empleado-admin/empleado.css';
 
 // Clave de almacenamiento del equipo / empleados
@@ -39,6 +40,11 @@ export default function PerfilesAdminPage() {
   const [busqueda, setBusqueda] = useState('');
   const [mostrarModal, setMostrarModal] = useState(false);
 
+  // Acción crítica pendiente de confirmar con PIN
+  const [accionCritica, setAccionCritica] = useState(null);
+  const pedirConfirmacion = (descripcion, ejecutar) =>
+    setAccionCritica({ descripcion, ejecutar });
+
   // Campos del formulario de nuevo empleado
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
@@ -49,34 +55,51 @@ export default function PerfilesAdminPage() {
     localStorage.setItem(STORAGE_EQUIPO, JSON.stringify(lista));
   };
 
+  // Cambiar permisos requiere confirmación de administrador
   const cambiarRol = (id, nuevoRol) => {
-    guardarEquipo(
-      usuarios.map((u) => (u.id === id ? { ...u, rol: nuevoRol } : u))
+    pedirConfirmacion(
+      `Cambiar el rol del usuario ${id} a "${nuevoRol}".`,
+      () =>
+        guardarEquipo(
+          usuarios.map((u) => (u.id === id ? { ...u, rol: nuevoRol } : u))
+        )
     );
   };
 
+  // Activar/desactivar un acceso requiere confirmación
   const toggleEstado = (id) => {
-    guardarEquipo(
-      usuarios.map((u) => (u.id === id ? { ...u, activo: !u.activo } : u))
+    const usuario = usuarios.find((u) => u.id === id);
+    const accion = usuario?.activo ? 'desactivar' : 'activar';
+    pedirConfirmacion(
+      `Vas a ${accion} el acceso del usuario ${id}.`,
+      () =>
+        guardarEquipo(
+          usuarios.map((u) => (u.id === id ? { ...u, activo: !u.activo } : u))
+        )
     );
   };
 
-  // Crea un nuevo acceso de empleado
+  // Crear un nuevo acceso de empleado requiere confirmación
   const crearEmpleado = (e) => {
     e.preventDefault();
     if (!nombre.trim() || !correo.trim()) return;
-    const nuevo = {
-      id: siguienteId(usuarios),
-      nombre: nombre.trim(),
-      correo: correo.trim(),
-      rol,
-      activo: true,
-    };
-    guardarEquipo([nuevo, ...usuarios]);
-    setNombre('');
-    setCorreo('');
-    setRol('Empleado');
-    setMostrarModal(false);
+    pedirConfirmacion(
+      `Crear un nuevo acceso para "${nombre.trim()}" con rol ${rol}.`,
+      () => {
+        const nuevo = {
+          id: siguienteId(usuarios),
+          nombre: nombre.trim(),
+          correo: correo.trim(),
+          rol,
+          activo: true,
+        };
+        guardarEquipo([nuevo, ...usuarios]);
+        setNombre('');
+        setCorreo('');
+        setRol('Empleado');
+        setMostrarModal(false);
+      }
+    );
   };
 
   const filtrados = usuarios.filter(
@@ -250,6 +273,18 @@ export default function PerfilesAdminPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal de confirmación por PIN para gestión de empleados */}
+      {accionCritica && (
+        <ModalPin
+          descripcion={accionCritica.descripcion}
+          onCancelar={() => setAccionCritica(null)}
+          onConfirmar={() => {
+            accionCritica.ejecutar();
+            setAccionCritica(null);
+          }}
+        />
       )}
     </>
   );

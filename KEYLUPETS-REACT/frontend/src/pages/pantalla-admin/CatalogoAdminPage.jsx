@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
+import ModalPin from '../../components/common/ModalPin';
 import {
   obtenerProductos,
   guardarProductos,
@@ -25,6 +26,11 @@ function CatalogoAdminPage() {
   // Modal de crear/editar producto
   const [mostrarModal, setMostrarModal] = useState(false);
   const [editando, setEditando] = useState(null);
+
+  // Acción crítica pendiente de confirmar con PIN: { descripcion, ejecutar }
+  const [accionCritica, setAccionCritica] = useState(null);
+  const pedirConfirmacion = (descripcion, ejecutar) =>
+    setAccionCritica({ descripcion, ejecutar });
 
   // Campos del formulario
   const [nombre, setNombre] = useState('');
@@ -119,6 +125,7 @@ function CatalogoAdminPage() {
     e.preventDefault();
     if (!nombre.trim() || precio === '') return;
 
+    const aplicar = () => {
     const datos = {
       nombre: nombre.trim(),
       categoria,
@@ -146,25 +153,38 @@ function CatalogoAdminPage() {
       actualizar([nuevo, ...productos]);
     }
     setMostrarModal(false);
+    };
+
+    // Editar un producto existente (precio/stock) requiere confirmación de admin
+    if (editando) {
+      pedirConfirmacion(
+        `Guardar cambios de "${nombre}" (precio, stock y datos).`,
+        aplicar
+      );
+    } else {
+      // Crear un producto nuevo no se considera destructivo: se aplica directo
+      aplicar();
+    }
   };
 
+  // Eliminar un producto requiere confirmación de administrador por PIN
   const eliminarProducto = (prod) => {
-    const ok = window.confirm(
-      `¿Eliminar "${prod.nombre}" (${prod.id}) del catálogo?`
+    pedirConfirmacion(
+      `Eliminar "${prod.nombre}" (${prod.id}) del catálogo.`,
+      () => actualizar(productos.filter((p) => p.id !== prod.id))
     );
-    if (!ok) return;
-    actualizar(productos.filter((p) => p.id !== prod.id));
   };
 
-  // Elimina desde el modal (el producto en edición) con confirmación
+  // Elimina desde el modal (el producto en edición), también con PIN
   const eliminarDesdeModal = () => {
     if (!editando) return;
-    const ok = window.confirm(
-      `¿Eliminar "${editando.nombre}" (${editando.id}) del catálogo?`
+    pedirConfirmacion(
+      `Eliminar "${editando.nombre}" (${editando.id}) del catálogo.`,
+      () => {
+        actualizar(productos.filter((p) => p.id !== editando.id));
+        setMostrarModal(false);
+      }
     );
-    if (!ok) return;
-    actualizar(productos.filter((p) => p.id !== editando.id));
-    setMostrarModal(false);
   };
 
   const filtrados = productos.filter((p) => {
@@ -611,6 +631,18 @@ function CatalogoAdminPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal de confirmación por PIN para acciones críticas */}
+      {accionCritica && (
+        <ModalPin
+          descripcion={accionCritica.descripcion}
+          onCancelar={() => setAccionCritica(null)}
+          onConfirmar={() => {
+            accionCritica.ejecutar();
+            setAccionCritica(null);
+          }}
+        />
       )}
     </>
   );

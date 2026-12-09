@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
+import ModalPin from '../../components/common/ModalPin';
 import {
   obtenerProductos,
   guardarProductos,
@@ -37,6 +38,11 @@ function AutorizacionesAdminPage() {
   const [pestana, setPestana] = useState('ingresos');
   const [ingresos, setIngresos] = useState(() => leer(STORAGE_INGRESOS));
   const [solicitudes, setSolicitudes] = useState(() => leer(STORAGE_SOLICITUDES));
+
+  // Acción crítica pendiente de confirmar con PIN
+  const [accionCritica, setAccionCritica] = useState(null);
+  const pedirConfirmacion = (descripcion, ejecutar) =>
+    setAccionCritica({ descripcion, ejecutar });
 
   const guardarIngresos = (lista) => {
     setIngresos(lista);
@@ -95,8 +101,16 @@ function AutorizacionesAdminPage() {
 
   // ===== Solicitudes de eliminación de pedidos =====
 
-  // Aprueba la eliminación: borra el pedido y devuelve sus unidades al inventario
+  // Pide PIN antes de aprobar la eliminación de un pedido
   const aprobarSolicitud = (solicitud) => {
+    pedirConfirmacion(
+      `Aprobar la eliminación del pedido ${solicitud.pedidoId} y devolver su stock.`,
+      () => ejecutarAprobarSolicitud(solicitud)
+    );
+  };
+
+  // Ejecuta la eliminación: borra el pedido y devuelve sus unidades al inventario
+  const ejecutarAprobarSolicitud = (solicitud) => {
     const pedidos = obtenerPedidos();
     const pedido = pedidos.find((p) => p.id === solicitud.pedidoId);
 
@@ -315,6 +329,18 @@ function AutorizacionesAdminPage() {
           )}
         </main>
       </div>
+
+      {/* Modal de confirmación por PIN para aprobar eliminación de pedidos */}
+      {accionCritica && (
+        <ModalPin
+          descripcion={accionCritica.descripcion}
+          onCancelar={() => setAccionCritica(null)}
+          onConfirmar={() => {
+            accionCritica.ejecutar();
+            setAccionCritica(null);
+          }}
+        />
+      )}
     </>
   );
 }

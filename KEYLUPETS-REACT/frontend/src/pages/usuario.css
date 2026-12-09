@@ -1,17 +1,35 @@
-/* Estilos complementarios del módulo Usuario (hereda barra y sidebar de empleado.css) */
+/* Estilos del módulo Usuario (sin sidebar izquierdo, con drawer derecho en Perfil y carrito flotante) */
+
+.panel-layout-usuario {
+  display: block;
+}
+
+/* Se corrige el selector (tenía un punto de más) para que sí aplique y anule el margen del sidebar */
+.contenido-panel-usuario {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: 100%;
+  max-width: 100%;
+  padding: 1.75rem clamp(1.25rem, 2.5vw, 2.5rem) 5.5rem;
+}
 
 .producto-img-box {
-  height: 190px;
-  background-color: #f8f9fa;
+  height: 245px;
+  background-color: #ffffff;
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   border-top-left-radius: 1rem;
   border-top-right-radius: 1rem;
+  border-bottom: 1px solid #f0f2f5;
 }
 
 .producto-img-box img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -31,25 +49,150 @@
   margin-bottom: 0.35rem;
 }
 
-.boton-carrito-top {
+/* Botón Perfil en barra superior */
+.boton-perfil-top {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
+  padding: 0.45rem 1rem;
   border: 1px solid #3a3a3a;
   border-radius: 999px;
   background: #ffffff;
   color: #111111;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
-.boton-carrito-top:hover {
-  background: #e5e5e5;
+.boton-perfil-top:hover {
+  background: #e9ecef;
 }
 
-/* Fondo oscuro semitransparente para carrito y modales */
+/* Menú lateral desplegable desde la derecha */
+.perfil-drawer-derecha {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(320px, 88vw);
+  height: 100vh;
+  background: #111111;
+  color: #ffffff;
+  z-index: 1055;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
+  animation: deslizarDerecha 0.22s ease-out;
+}
+
+@keyframes deslizarDerecha {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.perfil-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #262626;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Selector de cantidad en tarjetas y modal */
+.selector-cantidad {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #212529;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: #ffffff;
+  height: 31px;
+}
+
+.btn-cantidad {
+  border: none;
+  background: transparent;
+  color: #111111;
+  font-weight: 700;
+  width: 28px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-cantidad:hover:not(:disabled) {
+  background: #e9ecef;
+}
+
+.btn-cantidad:disabled {
+  color: #adb5bd;
+  cursor: not-allowed;
+}
+
+.valor-cantidad {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #111111;
+  user-select: none;
+}
+
+/* Icono flotante del carrito */
+.carrito-flotante {
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: #111111;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  z-index: 1035;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.carrito-flotante:hover {
+  transform: translateY(-3px) scale(1.04);
+  background: #262626;
+}
+
+.carrito-flotante-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #dc3545;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+
+/* Fondo oscuro semitransparente para carrito, perfil y modales */
 .usuario-backdrop {
   position: fixed;
   inset: 0;
@@ -98,4 +241,19 @@
   background: #ffffff;
   border-radius: 1rem;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* Hace que los <button> con clase opcion-navegacion se vean igual que los enlaces del menú */
+button.opcion-navegacion {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* Agranda el título KeyluPets del banner solo en la vista de usuario */
+.barra-superior .marca strong {
+  font-size: 1.6rem;
 }

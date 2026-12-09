@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import SidebarUsuario from '../components/common/SidebarUsuario';
 import CarritoPanel from '../components/usuario/CarritoPanel';
 import {
@@ -67,6 +68,9 @@ function leerStorage(clave) {
 function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   const config = CONFIG_VISTAS[vista] || CONFIG_VISTAS.catalogo;
 
+  // Usuario logueado para registrar su nombre y correo en el pedido del empleado/admin
+  const { usuario } = useAuth();
+
   // Carrito y pedidos persistentes en localStorage
   const [carrito, setCarrito] = useState(() => leerStorage('keylupets_carrito'));
   const [pedidos, setPedidos] = useState(() => leerStorage('keylupets_pedidos'));
@@ -77,6 +81,10 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   const [categoriaActiva, setCategoriaActiva] = useState('Todo');
   const [rangoPrecio, setRangoPrecio] = useState('todos');
   const [orden, setOrden] = useState('destacados');
+
+  // Cantidades seleccionadas por producto antes de añadir al carrito
+  const [cantidadesSeleccionadas, setCantidadesSeleccionadas] = useState({});
+  const [cantidadModal, setCantidadModal] = useState(1);
 
   // Modal de detalle y confirmación visual al agregar
   const [productoDetalle, setProductoDetalle] = useState(null);
@@ -90,7 +98,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
     localStorage.setItem('keylupets_pedidos', JSON.stringify(pedidos));
   }, [pedidos]);
 
-  // Reinicia filtros cuando el cliente cambia de skin en el menú lateral
+  // Reinicia filtros cuando el cliente cambia de vista
   useEffect(() => {
     setBusqueda('');
     setCategoriaActiva('Todo');
@@ -101,17 +109,46 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
 
   const cantidadTotalCarrito = carrito.reduce((acum, item) => acum + item.cantidad, 0);
 
-  const agregarAlCarrito = (producto) => {
+  // Devuelve cuántas unidades aún puede agregar el cliente sin exceder el stock real
+  const obtenerDisponibleParaAgregar = (producto) => {
+    const enCarrito = carrito.find((item) => item.id === producto.id)?.cantidad || 0;
+    return Math.max(0, producto.stock - enCarrito);
+  };
+
+  const obtenerCantidadCard = (producto) => {
+    const disponible = obtenerDisponibleParaAgregar(producto);
+    if (disponible === 0) return 0;
+    const actual = cantidadesSeleccionadas[producto.id] || 1;
+    return Math.min(actual, disponible);
+  };
+
+  const ajustarCantidadCard = (producto, delta) => {
+    const disponible = obtenerDisponibleParaAgregar(producto);
+    if (disponible <= 0) return;
+    const actual = obtenerCantidadCard(producto);
+    const siguiente = Math.max(1, Math.min(disponible, actual + delta));
+    setCantidadesSeleccionadas((prev) => ({ ...prev, [producto.id]: siguiente }));
+  };
+
+  const agregarAlCarrito = (producto, cantidad = 1) => {
+    const disponible = obtenerDisponibleParaAgregar(producto);
+    const aSumar = Math.min(cantidad, disponible);
+    if (aSumar <= 0) return;
+
     setCarrito((prev) => {
       const existente = prev.find((item) => item.id === producto.id);
       if (existente) {
-        if (existente.cantidad >= producto.stock) return prev;
         return prev.map((item) =>
-          item.id === producto.id ? { ...item, cantidad: item.cantidad + 1 } : item
+          item.id === producto.id
+            ? { ...item, cantidad: Math.min(producto.stock, item.cantidad + aSumar) }
+            : item
         );
       }
-      return [...prev, { ...producto, cantidad: 1 }];
+      return [...prev, { ...producto, cantidad: aSumar }];
     });
+
+    // Reinicia el selector de la tarjeta a 1 para la próxima selección
+    setCantidadesSeleccionadas((prev) => ({ ...prev, [producto.id]: 1 }));
 
     setUltimoAgregadoId(producto.id);
     setTimeout(() => {
@@ -136,8 +173,51 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   };
 
   const registrarPedido = (nuevoPedido) => {
+    // 1. Guarda el pedido en el historial del cliente (como siempre)
     setPedidos((prev) => [nuevoPedido, ...prev]);
+
+    // 2. También lo registra en la lista de pedidos del empleado/admin para que vean la venta
+    registrarPedidoParaEmpleado(nuevoPedido);
+
     setCarrito([]);
+  };
+
+  // Adapta el pedido del cliente al formato que usa la pantalla de Pedidos (empleado/admin)
+  const registrarPedidoParaEmpleado = (pedidoCliente) => {
+    const listaEmpleado = leerStorage('keylupets_pedidos_v1');
+
+    // Suma total de unidades del pedido
+    const unidadesTotales = pedidoCliente.items.reduce(
+      (acum, item) => acum + item.cantidad,
+      0
+    );
+
+    // Resumen para la columna "Producto": el primero y cuántos más hay
+    const primerProducto = pedidoCliente.items[0]?.nombre || 'Productos varios';
+    const resumenProducto =
+      pedidoCliente.items.length > 1
+        ? `${primerProducto} y ${pedidoCliente.items.length - 1} más`
+        : primerProducto;
+
+    const pedidoEmpleado = {
+      id: pedidoCliente.id,
+      cliente: usuario?.nombre || 'Cliente en línea',
+      telefono: 'Compra web',
+      entrega: pedidoCliente.direccion || 'Domicilio',
+      fecha: new Date().toISOString().split('T')[0],
+      producto: resumenProducto,
+      cantidad: unidadesTotales,
+      total: pedidoCliente.total,
+      estado: 'Pendiente',
+      notas: `Pago: ${pedidoCliente.medioPago}. Correo: ${pedidoCliente.correo}`,
+      // Se guarda el detalle completo para mostrar todos los productos en el modal
+      items: pedidoCliente.items,
+    };
+
+    localStorage.setItem(
+      'keylupets_pedidos_v1',
+      JSON.stringify([pedidoEmpleado, ...listaEmpleado])
+    );
   };
 
   const limpiarFiltros = () => {
@@ -145,6 +225,11 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
     setCategoriaActiva('Todo');
     setRangoPrecio('todos');
     setOrden('destacados');
+  };
+
+  const abrirModalDetalle = (producto) => {
+    setProductoDetalle(producto);
+    setCantidadModal(1);
   };
 
   // Filtrado y ordenamiento de productos
@@ -182,32 +267,15 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
 
   return (
     <>
-      <SidebarUsuario
-        activa={vista}
-        cantidadCarrito={cantidadTotalCarrito}
-        onAbrirCarrito={() => setCarritoAbierto(true)}
-      />
+      <SidebarUsuario activa={vista} />
 
-      <div className="panel-layout">
-        <main className="contenido-panel">
-          {/* Banner superior del catálogo o de la skin activa */}
-          <section className="skin-banner mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <p className="eyebrow-claro">{config.eyebrow}</p>
-              <h1 className="h2 fw-bold mb-1">{config.titulo}</h1>
-              <p className="mb-0 text-white-50">{config.descripcion}</p>
-            </div>
-
-            {vista !== 'pedidos' && (
-              <button
-                type="button"
-                className="btn btn-light fw-bold align-self-start align-self-md-center text-nowrap"
-                onClick={() => setCarritoAbierto(true)}
-              >
-                <i className="bi bi-cart3 me-2" aria-hidden="true"></i>
-                Ver carrito ({cantidadTotalCarrito})
-              </button>
-            )}
+      <div className="panel-layout panel-layout-usuario">
+        <main className="contenido-panel contenido-panel-usuario">
+          {/* Banner superior del catálogo */}
+          <section className="skin-banner mb-4">
+            <p className="eyebrow-claro">{config.eyebrow}</p>
+            <h1 className="h2 fw-bold mb-1">{config.titulo}</h1>
+            <p className="mb-0 text-white-50">{config.descripcion}</p>
           </section>
 
           {vista === 'pedidos' ? (
@@ -285,7 +353,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
               )}
             </section>
           ) : (
-            /* ==================== VISTA CATÁLOGO Y 4 SKINS ==================== */
+            /* ==================== VISTA CATÁLOGO Y CATEGORÍAS ==================== */
             <>
               {/* Barra completa de filtros */}
               <section
@@ -397,9 +465,13 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                   </div>
                 </div>
               ) : (
-                <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
                   {productosFiltrados.map((producto) => {
                     const recienAgregado = ultimoAgregadoId === producto.id;
+                    const disponible = obtenerDisponibleParaAgregar(producto);
+                    const cantidadElegida = obtenerCantidadCard(producto);
+                    const sinDisponibilidad = disponible <= 0;
+
                     return (
                       <div className="col" key={producto.id}>
                         <article className="card h-100 border-0 shadow-sm rounded-4">
@@ -412,11 +484,8 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
 
                           <div className="card-body d-flex flex-column justify-content-between p-4">
                             <div>
-                              <div className="d-flex justify-content-between align-items-center mb-2">
+                              <div className="mb-2">
                                 <span className="badge bg-dark">{producto.categoria}</span>
-                                <small className="text-muted">
-                                  Stock: {producto.stock}
-                                </small>
                               </div>
                               <h2 className="h5 fw-bold mb-2">{producto.nombre}</h2>
                               <p className="text-muted small mb-3">
@@ -432,27 +501,67 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                                 <button
                                   type="button"
                                   className="btn btn-outline-dark btn-sm"
-                                  onClick={() => setProductoDetalle(producto)}
+                                  onClick={() => abrirModalDetalle(producto)}
                                 >
                                   Ver detalle
                                 </button>
                               </div>
 
-                              <button
-                                type="button"
-                                className={`btn w-100 btn-sm fw-bold ${
-                                  recienAgregado ? 'btn-secondary' : 'btn-dark'
-                                }`}
-                                onClick={() => agregarAlCarrito(producto)}
-                              >
-                                <i
-                                  className={`bi ${
-                                    recienAgregado ? 'bi-check2' : 'bi-cart-plus'
-                                  } me-1`}
-                                  aria-hidden="true"
-                                ></i>
-                                {recienAgregado ? 'Agregado al carrito' : 'Agregar al carrito'}
-                              </button>
+                              {/* Selector de cantidad + Botón agregar */}
+                              <div className="d-flex align-items-center gap-2">
+                                <div
+                                  className="selector-cantidad"
+                                  role="group"
+                                  aria-label={`Cantidad de ${producto.nombre}`}
+                                >
+                                  <button
+                                    type="button"
+                                    className="btn-cantidad"
+                                    onClick={() => ajustarCantidadCard(producto, -1)}
+                                    disabled={sinDisponibilidad || cantidadElegida <= 1}
+                                    aria-label="Disminuir cantidad"
+                                  >
+                                    −
+                                  </button>
+                                  <span className="valor-cantidad">
+                                    {sinDisponibilidad ? 0 : cantidadElegida}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    className="btn-cantidad"
+                                    onClick={() => ajustarCantidadCard(producto, 1)}
+                                    disabled={
+                                      sinDisponibilidad || cantidadElegida >= disponible
+                                    }
+                                    aria-label="Aumentar cantidad"
+                                  >
+                                    +
+                                  </button>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  className={`btn flex-grow-1 btn-sm fw-bold ${
+                                    recienAgregado ? 'btn-secondary' : 'btn-dark'
+                                  }`}
+                                  disabled={sinDisponibilidad}
+                                  onClick={() =>
+                                    agregarAlCarrito(producto, cantidadElegida)
+                                  }
+                                >
+                                  <i
+                                    className={`bi ${
+                                      recienAgregado ? 'bi-check2' : 'bi-cart-plus'
+                                    } me-1`}
+                                    aria-hidden="true"
+                                  ></i>
+                                  {sinDisponibilidad
+                                    ? 'Límite alcanzado'
+                                    : recienAgregado
+                                    ? 'Agregado'
+                                    : 'Agregar'}
+                                </button>
+                              </div>
                             </div>
                           </div>
                         </article>
@@ -466,7 +575,20 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
         </main>
       </div>
 
-      {/* Modal de detalle del producto */}
+      {/* Botón flotante del carrito de compras */}
+      <button
+        type="button"
+        className="carrito-flotante"
+        onClick={() => setCarritoAbierto(true)}
+        aria-label={`Abrir carrito de compras con ${cantidadTotalCarrito} productos`}
+      >
+        <i className="bi bi-cart3 fs-4" aria-hidden="true"></i>
+        {cantidadTotalCarrito > 0 && (
+          <span className="carrito-flotante-badge">{cantidadTotalCarrito}</span>
+        )}
+      </button>
+
+      {/* Modal de detalle del producto (sin mostrar stock) */}
       {productoDetalle && (
         <>
           <div
@@ -486,39 +608,79 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
               <div className="p-4">
                 <div className="d-flex justify-content-between align-items-center mb-2">
                   <span className="badge bg-dark">{productoDetalle.categoria}</span>
-                  <small className="text-muted">
-                    Código: {productoDetalle.id} · Stock: {productoDetalle.stock}
-                  </small>
+                  <small className="text-muted">Código: {productoDetalle.id}</small>
                 </div>
 
                 <h2 className="h4 fw-bold mb-2">{productoDetalle.nombre}</h2>
                 <p className="text-muted mb-3">{productoDetalle.descripcion}</p>
 
-                <div className="d-flex justify-content-between align-items-center pt-3 border-top">
-                  <strong className="fs-4">
-                    {formatearPrecio(productoDetalle.precio)}
-                  </strong>
-                  <div className="d-flex gap-2">
-                    <button
-                      type="button"
-                      className="btn btn-outline-dark"
-                      onClick={() => setProductoDetalle(null)}
-                    >
-                      Cerrar
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-dark fw-bold"
-                      onClick={() => {
-                        agregarAlCarrito(productoDetalle);
-                        setProductoDetalle(null);
-                      }}
-                    >
-                      <i className="bi bi-cart-plus me-1"></i>
-                      Agregar
-                    </button>
-                  </div>
-                </div>
+                {(() => {
+                  const disponibleModal =
+                    obtenerDisponibleParaAgregar(productoDetalle);
+                  const cantidadSegura =
+                    disponibleModal <= 0
+                      ? 0
+                      : Math.min(cantidadModal, disponibleModal);
+
+                  return (
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
+                      <strong className="fs-4">
+                        {formatearPrecio(productoDetalle.precio)}
+                      </strong>
+
+                      <div className="d-flex align-items-center gap-2">
+                        <div className="selector-cantidad">
+                          <button
+                            type="button"
+                            className="btn-cantidad"
+                            disabled={disponibleModal <= 0 || cantidadSegura <= 1}
+                            onClick={() =>
+                              setCantidadModal((c) => Math.max(1, c - 1))
+                            }
+                          >
+                            −
+                          </button>
+                          <span className="valor-cantidad">{cantidadSegura}</span>
+                          <button
+                            type="button"
+                            className="btn-cantidad"
+                            disabled={
+                              disponibleModal <= 0 ||
+                              cantidadSegura >= disponibleModal
+                            }
+                            onClick={() =>
+                              setCantidadModal((c) =>
+                                Math.min(disponibleModal, c + 1)
+                              )
+                            }
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark"
+                          onClick={() => setProductoDetalle(null)}
+                        >
+                          Cerrar
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-dark fw-bold"
+                          disabled={disponibleModal <= 0}
+                          onClick={() => {
+                            agregarAlCarrito(productoDetalle, cantidadSegura);
+                            setProductoDetalle(null);
+                          }}
+                        >
+                          <i className="bi bi-cart-plus me-1"></i>
+                          {disponibleModal <= 0 ? 'Límite alcanzado' : 'Agregar'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </div>

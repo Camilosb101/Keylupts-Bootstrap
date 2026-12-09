@@ -449,12 +449,32 @@ function PedidosEmpleadoPage({ rol = 'empleado' }) {
                     <span className="text-muted">Entrega</span>
                     <span className="fw-semibold">{pedidoDetalle.entrega}</span>
                   </li>
-                  <li className="list-group-item px-0 d-flex justify-content-between">
-                    <span className="text-muted">Producto</span>
-                    <span className="fw-semibold">
-                      {pedidoDetalle.producto} (x{pedidoDetalle.cantidad})
-                    </span>
-                  </li>
+                  {/* Si el pedido viene del carrito del cliente trae varios productos (items) */}
+                  {pedidoDetalle.items && pedidoDetalle.items.length > 0 ? (
+                    <li className="list-group-item px-0">
+                      <span className="text-muted d-block small mb-2">Productos</span>
+                      <ul className="list-unstyled mb-0 d-flex flex-column gap-1">
+                        {pedidoDetalle.items.map((item) => (
+                          <li
+                            key={item.id}
+                            className="d-flex justify-content-between small"
+                          >
+                            <span>
+                              {item.cantidad}x {item.nombre}
+                            </span>
+                            <strong>{formatearPrecio(item.precio * item.cantidad)}</strong>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ) : (
+                    <li className="list-group-item px-0 d-flex justify-content-between">
+                      <span className="text-muted">Producto</span>
+                      <span className="fw-semibold">
+                        {pedidoDetalle.producto} (x{pedidoDetalle.cantidad})
+                      </span>
+                    </li>
+                  )}
                   <li className="list-group-item px-0">
                     <span className="text-muted d-block small">Observaciones</span>
                     <span>{pedidoDetalle.notas}</span>

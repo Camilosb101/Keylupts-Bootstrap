@@ -14,6 +14,7 @@ import CatalogoAdminPage from './pages/CatalogoAdminPage';
 import PerfilesAdminPage from './pages/PerfilesAdminPage';
 import ReportesAdminPage from './pages/ReportesAdminPage';
 import UsuarioCatalogoPage from './pages/UsuarioCatalogoPage'; // <--- NUEVO (1)
+import MisMascotasPage from './pages/MisMascotasPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="/usuario/juguetes" element={<UsuarioCatalogoPage vista="juguetes" />} />
         <Route path="/usuario/salud" element={<UsuarioCatalogoPage vista="salud" />} />
         <Route path="/usuario/pedidos" element={<UsuarioCatalogoPage vista="pedidos" />} />
+        <Route path="/usuario/mascotas" element={<MisMascotasPage />} />
 
         {/* Redirección del dashboard antiguo */}
         <Route path="/dashboard/*" element={<Navigate to="/admin" replace />} />

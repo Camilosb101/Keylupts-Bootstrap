@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 // Catálogo centralizado de 24 productos (6 por categoría) para KeyluPets.
 // Conserva PROD-01 a PROD-06 con los mismos datos base de CatalogoEmpleadoPage.
 
@@ -6,11 +5,6 @@ export const CATEGORIAS_PRODUCTOS = ['Todo', 'Comida', 'Accesorios', 'Juguetes',
 
 export const PRODUCTOS_KEYLUPETS = [
   // ==================== PRODUCTOS BASE DEL EQUIPO (PROD-01 a PROD-06) ====================
-=======
-export const CATEGORIAS = ['Todo', 'Comida', 'Accesorios', 'Juguetes', 'Salud'];
-
-export const PRODUCTOS_BASE = [
->>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   {
     id: 'PROD-01',
     nombre: 'Alimento para gato',
@@ -18,11 +12,8 @@ export const PRODUCTOS_BASE = [
     descripcion: 'Nutrición completa para mantenerlo activo.',
     precio: 18500,
     stock: 24,
-<<<<<<< HEAD
     imagen: '/img/productos/alimento-gato.jpg',
-=======
     estado: 'aprobado',
->>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-02',
@@ -31,11 +22,8 @@ export const PRODUCTOS_BASE = [
     descripcion: 'Comida balanceada para perros adultos.',
     precio: 24900,
     stock: 15,
-<<<<<<< HEAD
     imagen: '/img/productos/alimento-perro.jpg',
-=======
     estado: 'aprobado',
->>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-03',
@@ -44,11 +32,8 @@ export const PRODUCTOS_BASE = [
     descripcion: 'Diseño cómodo y resistente para diario.',
     precio: 12300,
     stock: 8,
-<<<<<<< HEAD
     imagen: '/img/productos/Collar para gato.jpg',
-=======
     estado: 'aprobado',
->>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-04',
@@ -57,11 +42,8 @@ export const PRODUCTOS_BASE = [
     descripcion: 'Ideal para actividad y entretenimiento.',
     precio: 9800,
     stock: 30,
-<<<<<<< HEAD
     imagen: '/img/productos/Pelota interactiva.jpg',
-=======
     estado: 'aprobado',
->>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-05',
@@ -70,11 +52,8 @@ export const PRODUCTOS_BASE = [
     descripcion: 'Complemento para bienestar y energía.',
     precio: 15700,
     stock: 5,
-<<<<<<< HEAD
     imagen: '/img/productos/Vitamina para mascota.jpg',
-=======
     estado: 'aprobado',
->>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
   },
   {
     id: 'PROD-06',
@@ -83,8 +62,8 @@ export const PRODUCTOS_BASE = [
     descripcion: 'Confort para descanso y relajación.',
     precio: 32400,
     stock: 11,
-<<<<<<< HEAD
     imagen: '/img/productos/Cama para perro.jpg',
+    estado: 'aprobado',
   },
 
   // ==================== COMIDA (4 nuevos -> 6 en total) ====================
@@ -96,6 +75,7 @@ export const PRODUCTOS_BASE = [
     precio: 14200,
     stock: 20,
     imagen: '/img/productos/comida-gato.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-08',
@@ -105,6 +85,7 @@ export const PRODUCTOS_BASE = [
     precio: 11500,
     stock: 18,
     imagen: '/img/productos/snacks-perro.jpeg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-09',
@@ -114,6 +95,7 @@ export const PRODUCTOS_BASE = [
     precio: 26800,
     stock: 12,
     imagen: '/img/productos/Alimento para cachorro.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-10',
@@ -123,6 +105,7 @@ export const PRODUCTOS_BASE = [
     precio: 13900,
     stock: 21,
     imagen: '/img/productos/Galletas dentales para perro.jpg',
+    estado: 'aprobado',
   },
 
   // ==================== ACCESORIOS (4 nuevos -> 6 en total) ====================
@@ -134,6 +117,7 @@ export const PRODUCTOS_BASE = [
     precio: 21000,
     stock: 14,
     imagen: '/img/productos/Correa retráctil 5m.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-12',
@@ -143,6 +127,7 @@ export const PRODUCTOS_BASE = [
     precio: 16800,
     stock: 19,
     imagen: '/img/productos/Comedero doble antideslizante.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-13',
@@ -152,6 +137,7 @@ export const PRODUCTOS_BASE = [
     precio: 24500,
     stock: 10,
     imagen: '/img/productos/Arnés acolchado reflectivo.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-14',
@@ -161,6 +147,7 @@ export const PRODUCTOS_BASE = [
     precio: 45900,
     stock: 6,
     imagen: '/img/productos/Guacal transportador mediano.jpg',
+    estado: 'aprobado',
   },
 
   // ==================== JUGUETES (5 nuevos -> 6 en total) ====================
@@ -172,6 +159,7 @@ export const PRODUCTOS_BASE = [
     precio: 8500,
     stock: 22,
     imagen: '/img/productos/Ratón con catnip para gato.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-16',
@@ -181,6 +169,7 @@ export const PRODUCTOS_BASE = [
     precio: 13400,
     stock: 16,
     imagen: '/img/productos/Cuerda mordedora resistente.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-17',
@@ -190,6 +179,7 @@ export const PRODUCTOS_BASE = [
     precio: 29500,
     stock: 9,
     imagen: '/img/productos/Rascador compacto para gato.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-18',
@@ -199,6 +189,7 @@ export const PRODUCTOS_BASE = [
     precio: 17200,
     stock: 15,
     imagen: '/img/productos/Hueso de caucho dispensador.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-19',
@@ -208,6 +199,7 @@ export const PRODUCTOS_BASE = [
     precio: 10400,
     stock: 25,
     imagen: '/img/productos/Varita con plumas para gato.jpg',
+    estado: 'aprobado',
   },
 
   // ==================== SALUD (5 nuevos -> 6 en total) ====================
@@ -219,6 +211,7 @@ export const PRODUCTOS_BASE = [
     precio: 19900,
     stock: 13,
     imagen: '/img/productos/Shampoo hipoalergénico.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-21',
@@ -228,6 +221,7 @@ export const PRODUCTOS_BASE = [
     precio: 26500,
     stock: 10,
     imagen: '/img/productos/Antipulgas en pipeta.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-22',
@@ -237,6 +231,7 @@ export const PRODUCTOS_BASE = [
     precio: 14600,
     stock: 17,
     imagen: '/img/productos/Kit dental enzimático.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-23',
@@ -246,6 +241,7 @@ export const PRODUCTOS_BASE = [
     precio: 28900,
     stock: 8,
     imagen: '/img/productos/Aceite de salmón Omega 3.jpg',
+    estado: 'aprobado',
   },
   {
     id: 'PROD-24',
@@ -255,53 +251,24 @@ export const PRODUCTOS_BASE = [
     precio: 16400,
     stock: 14,
     imagen: '/img/productos/Limpiador ótico suave.jpg',
+    estado: 'aprobado',
   },
 ];
 
-// Formatea un número como "$18.500" para mostrar en las tarjetas, carrito y pago
-export function formatearPrecio(valor) {
+// Alias y datos base compartidos para Empleado y Admin
+export const CATEGORIAS = CATEGORIAS_PRODUCTOS;
+export const PRODUCTOS_BASE = PRODUCTOS_KEYLUPETS;
+
+const STORAGE_KEY = 'keylupets_productos_v1';
+
+// Formatea un número como "$18.500" para mostrar en tarjetas, carrito, pago y paneles
+export function formatearPrecio(precio) {
+  if (typeof precio === 'string') return precio;
   return new Intl.NumberFormat('es-CO', {
     style: 'currency',
     currency: 'COP',
     maximumFractionDigits: 0,
-  }).format(valor);
-=======
-    estado: 'aprobado',
-  },
-  {
-    id: 'PROD-07',
-    nombre: 'Arena sanitaria para gato',
-    categoria: 'Accesorios',
-    descripcion: 'Control de olores y rápida aglomeración.',
-    precio: 21000,
-    stock: 3,
-    estado: 'aprobado',
-  },
-  {
-    id: 'PROD-08',
-    nombre: 'Shampoo antipulgas',
-    categoria: 'Salud',
-    descripcion: 'Limpieza suave y protección para el pelaje.',
-    precio: 19500,
-    stock: 2,
-    estado: 'aprobado',
-  },
-  {
-    id: 'PROD-09',
-    nombre: 'Snacks dentales para perro',
-    categoria: 'Comida',
-    descripcion: 'Ayuda a reducir el sarro y refrescar el aliento.',
-    precio: 14200,
-    stock: 0,
-    estado: 'aprobado',
-  },
-];
-
-const STORAGE_KEY = 'keylupets_productos_v1';
-
-export function formatearPrecio(precio) {
-  if (typeof precio === 'string') return precio;
-  return `$${Number(precio || 0).toLocaleString('es-CO')}`;
+  }).format(Number(precio || 0));
 }
 
 export function obtenerProductos() {
@@ -319,5 +286,4 @@ export function obtenerProductos() {
 
 export function guardarProductos(lista) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
->>>>>>> 9e900e1632b91446e2242a0f7d0a3b91eaae9865
 }

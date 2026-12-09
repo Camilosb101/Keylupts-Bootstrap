@@ -8,6 +8,7 @@ import {
   PRODUCTOS_KEYLUPETS,
   MASCOTAS_DISPONIBLES,
   formatearPrecio,
+  ajustarStockPorId,
 } from '../../data/productosData';
 import '../compartido-usuario-empleado-admin/empleado.css';
 import './usuario.css';
@@ -211,6 +212,11 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
 
     // 2. Lo registra en la lista del empleado/admin para que vean la venta
     registrarPedidoParaEmpleado(nuevoPedido);
+
+    // 3. Descuenta del inventario las unidades vendidas (venta pagada)
+    nuevoPedido.items.forEach((item) => {
+      ajustarStockPorId(item.id, -item.cantidad);
+    });
 
     setCarrito([]);
   };

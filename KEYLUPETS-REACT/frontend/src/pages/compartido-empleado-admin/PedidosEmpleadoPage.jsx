@@ -1,8 +1,23 @@
 import { useState } from 'react';
 import SidebarEmpleado from '../../components/common/SidebarEmpleado';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
-import { obtenerProductos, formatearPrecio } from '../../data/productosData';
+import {
+  obtenerProductos,
+  formatearPrecio,
+  ajustarStockPorId,
+  ajustarStockPorNombre,
+} from '../../data/productosData';
 import { generarReporteDiario } from '../../utils/reporteDiario';
+
+// Descuenta del inventario las unidades de un pedido (venta pagada)
+function descontarStockDePedido(pedido) {
+  if (pedido.items && pedido.items.length > 0) {
+    pedido.items.forEach((it) => ajustarStockPorId(it.id, -it.cantidad));
+  } else if (pedido.producto) {
+    // Pedido manual del punto de venta: un solo producto por nombre
+    ajustarStockPorNombre(pedido.producto, -Number(pedido.cantidad || 0));
+  }
+}
 import '../compartido-usuario-empleado-admin/empleado.css';
 
 // Normaliza la fecha de un pedido a formato 'YYYY-MM-DD' para comparar por día
@@ -206,11 +221,18 @@ function PedidosEmpleadoPage({ rol = 'empleado' }) {
 
   // Confirma manualmente el pago de un pedido que estaba pendiente de validación
   const confirmarPago = (id) => {
+    const pedido = pedidos.find((p) => p.id === id);
+
+    // Solo descuenta stock la primera vez que el pago se marca como pagado
+    if (pedido && pedido.estadoPago !== 'Pagado' && pedido.estadoPago !== 'Aprobado') {
+      descontarStockDePedido(pedido);
+    }
+
     const nuevaLista = pedidos.map((ped) =>
       ped.id === id
         ? {
             ...ped,
-            estadoPago: 'Aprobado',
+            estadoPago: 'Pagado',
             // Si el pedido seguía en Pendiente, al confirmar el pago pasa a Realizado
             estado: ped.estado === 'Pendiente' ? 'Realizado' : ped.estado,
           }

@@ -17,6 +17,7 @@ import AdminPanelPage from './pages/pantalla-admin/AdminPanelPage';
 import CatalogoAdminPage from './pages/pantalla-admin/CatalogoAdminPage';
 import PerfilesAdminPage from './pages/pantalla-admin/PerfilesAdminPage';
 import ReportesAdminPage from './pages/pantalla-admin/ReportesAdminPage';
+import AutorizacionesAdminPage from './pages/pantalla-admin/AutorizacionesAdminPage';
 // Páginas del usuario / cliente
 import UsuarioCatalogoPage from './pages/pantalla-usuario/UsuarioCatalogoPage';
 import MisMascotasPage from './pages/pantalla-usuario/MisMascotasPage';
@@ -43,6 +44,8 @@ export default function App() {
         <Route path="/admin/catalogo" element={<CatalogoAdminPage />} />
         <Route path="/admin/inventario" element={<InventarioEmpleadoPage rol="admin" />} />
         <Route path="/admin/pedidos" element={<PedidosEmpleadoPage rol="admin" />} />
+        <Route path="/admin/proveedores" element={<ProveedoresEmpleadoPage rol="admin" />} />
+        <Route path="/admin/autorizaciones" element={<AutorizacionesAdminPage />} />
         <Route path="/admin/perfiles" element={<PerfilesAdminPage />} />
         <Route path="/admin/reportes" element={<ReportesAdminPage />} />
 

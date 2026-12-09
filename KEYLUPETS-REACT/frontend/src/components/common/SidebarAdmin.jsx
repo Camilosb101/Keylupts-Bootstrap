@@ -1,7 +1,30 @@
 import { Link } from 'react-router-dom';
 import '../../pages/compartido-usuario-empleado-admin/empleado.css';
 
+// Cuenta cuántas autorizaciones hay pendientes (ingresos + solicitudes de pedidos)
+function contarPendientes() {
+  try {
+    const ingresos = JSON.parse(
+      localStorage.getItem('keylupets_ingresos_prov_v1') || '[]'
+    );
+    const solicitudes = JSON.parse(
+      localStorage.getItem('keylupets_solicitudes_admin') || '[]'
+    );
+    const ingresosPend = ingresos.filter(
+      (i) => i.estado === 'Pendiente por autorizar'
+    ).length;
+    const solicitudesPend = solicitudes.filter(
+      (s) => s.estado === 'Pendiente'
+    ).length;
+    return ingresosPend + solicitudesPend;
+  } catch {
+    return 0;
+  }
+}
+
 function SidebarAdmin({ activa = 'panel' }) {
+  const totalPendientes = contarPendientes();
+
   return (
     <>
       <header className="barra-superior">
@@ -67,11 +90,33 @@ function SidebarAdmin({ activa = 'panel' }) {
         </Link>
 
         <Link
+          to="/admin/proveedores"
+          className={`opcion-navegacion ${activa === 'proveedores' ? 'activa' : ''}`}
+        >
+          <i className="bi bi-truck" aria-hidden={true}></i>
+          <span>Proveedores</span>
+        </Link>
+
+        <Link
+          to="/admin/autorizaciones"
+          className={`opcion-navegacion ${activa === 'autorizaciones' ? 'activa' : ''}`}
+        >
+          <i className="bi bi-clipboard-check" aria-hidden={true}></i>
+          <span>Autorizaciones</span>
+          {/* Insignia numérica con el total de pendientes */}
+          {totalPendientes > 0 && (
+            <span className="badge bg-danger rounded-pill ms-auto">
+              {totalPendientes}
+            </span>
+          )}
+        </Link>
+
+        <Link
           to="/admin/perfiles"
           className={`opcion-navegacion ${activa === 'perfiles' ? 'activa' : ''}`}
         >
           <i className="bi bi-people" aria-hidden={true}></i>
-          <span>Perfiles de usuario</span>
+          <span>Equipo y empleados</span>
         </Link>
 
         <Link

@@ -501,6 +501,17 @@ export function guardarProductos(lista) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
 }
 
+// Devuelve el siguiente código de producto consecutivo (PROD-XX) según el catálogo actual.
+export function siguienteCodigoProducto() {
+  const lista = obtenerProductos();
+  const numeros = lista.map((p) => {
+    const m = String(p.id).match(/\d+/);
+    return m ? Number(m[0]) : 0;
+  });
+  const maximo = numeros.length > 0 ? Math.max(...numeros) : 0;
+  return `PROD-${String(maximo + 1).padStart(2, '0')}`;
+}
+
 // Suma (delta positivo) o resta (delta negativo) unidades al stock de un producto por su id.
 // El stock nunca baja de 0. Devuelve true si encontró el producto.
 export function ajustarStockPorId(id, delta) {

@@ -1,6 +1,25 @@
 import { useState } from 'react';
 import SidebarEmpleado from '../../components/common/SidebarEmpleado';
+import SidebarAdmin from '../../components/common/SidebarAdmin';
+import {
+  obtenerProductos,
+  guardarProductos,
+  ajustarStockPorNombre,
+  MASCOTAS_DISPONIBLES,
+  siguienteCodigoProducto,
+} from '../../data/productosData';
 import '../compartido-usuario-empleado-admin/empleado.css';
+
+// Calcula el siguiente código consecutivo a partir del número más alto ya usado.
+// Ej: prefijo 'PROV', ancho 2 -> 'PROV-05'
+function siguienteCodigo(lista, prefijo, ancho = 2) {
+  const numeros = lista.map((item) => {
+    const m = String(item.id).match(/\d+/);
+    return m ? Number(m[0]) : 0;
+  });
+  const maximo = numeros.length > 0 ? Math.max(...numeros) : 0;
+  return `${prefijo}-${String(maximo + 1).padStart(ancho, '0')}`;
+}
 
 const PROVEEDORES_INICIALES = [
   {
@@ -112,7 +131,8 @@ function cargarLocal(clave, valorBase) {
   return valorBase;
 }
 
-function ProveedoresEmpleadoPage() {
+function ProveedoresEmpleadoPage({ rol = 'empleado' }) {
+  const esAdmin = rol === 'admin';
   const [proveedores, setProveedores] = useState(() =>
     cargarLocal(STORAGE_PROV, PROVEEDORES_INICIALES)
   );
@@ -121,7 +141,12 @@ function ProveedoresEmpleadoPage() {
   );
   const [busqueda, setBusqueda] = useState('');
   const [mostrarModalProveedor, setMostrarModalProveedor] = useState(false);
-  const [proveedorIngreso, setProveedorIngreso] = useState(null);
+  // Modal de ingreso de material: se abre con mostrarModalIngreso y usa proveedorSelId
+  const [mostrarModalIngreso, setMostrarModalIngreso] = useState(false);
+  const [proveedorSelId, setProveedorSelId] = useState('');
+
+  // Catálogo de productos para el selector del modal de ingreso
+  const catalogoProductos = obtenerProductos();
 
   // Formulario nuevo proveedor
   const [empresa, setEmpresa] = useState('');
@@ -133,6 +158,17 @@ function ProveedoresEmpleadoPage() {
   // Formulario registrar entrada de mercancía
   const [productoEntrante, setProductoEntrante] = useState('');
   const [cantidadEntrante, setCantidadEntrante] = useState('');
+  const [facturaEntrante, setFacturaEntrante] = useState('');
+  // Filtro en cascada del modal de ingreso
+  const [filtroMascota, setFiltroMascota] = useState('Todas');
+  const [filtroCatIngreso, setFiltroCatIngreso] = useState('Todas');
+  // Pestaña activa del modal: 'existente' (reabastecer) o 'nuevo' (crear referencia)
+  const [pestanaIngreso, setPestanaIngreso] = useState('existente');
+  // Datos del producto nuevo que trae el proveedor
+  const [nombreProductoNuevo, setNombreProductoNuevo] = useState('');
+  const [precioProductoNuevo, setPrecioProductoNuevo] = useState('');
+  const [descripcionProductoNuevo, setDescripcionProductoNuevo] = useState('');
+  const [mascotaProductoNuevo, setMascotaProductoNuevo] = useState('perro');
 
   const guardarProveedores = (lista) => {
     setProveedores(lista);
@@ -155,7 +191,8 @@ function ProveedoresEmpleadoPage() {
 
     const hoy = new Date().toISOString().split('T')[0];
     const nuevo = {
-      id: `PROV-${String(proveedores.length + 1).padStart(2, '0')}`,
+      // Código consecutivo automático (PROV-XX) según el mayor existente
+      id: siguienteCodigo(proveedores, 'PROV'),
       empresa: empresa.trim(),
       contacto: contacto.trim(),
       telefono: telefono.trim() || 'Sin teléfono',
@@ -175,26 +212,98 @@ function ProveedoresEmpleadoPage() {
     setMostrarModalProveedor(false);
   };
 
+  // Abre el modal de ingreso; si se pasa un proveedor, queda preseleccionado
+  const abrirModalIngreso = (prov = null) => {
+    const proveedorBase = prov || proveedores[0] || null;
+    setProveedorSelId(proveedorBase ? proveedorBase.id : '');
+    setProductoEntrante('');
+    setCantidadEntrante('');
+    setFacturaEntrante('');
+    setFiltroMascota('Todas');
+    // Precarga la categoría principal del proveedor (si tiene)
+    setFiltroCatIngreso(proveedorBase?.categoria || 'Todas');
+    setPestanaIngreso('existente');
+    setNombreProductoNuevo('');
+    setPrecioProductoNuevo('');
+    setDescripcionProductoNuevo('');
+    setMascotaProductoNuevo('perro');
+    setMostrarModalIngreso(true);
+  };
+
   const manejarRegistrarIngreso = (e) => {
     e.preventDefault();
-    if (!proveedorIngreso || !productoEntrante.trim() || !cantidadEntrante) return;
+    const proveedorSel = proveedores.find((p) => p.id === proveedorSelId);
+    if (!proveedorSel || !cantidadEntrante) return;
+
+    const esNuevo = pestanaIngreso === 'nuevo';
+
+    // Nombre del producto: el nuevo o el seleccionado del catálogo
+    const nombreProd = esNuevo
+      ? nombreProductoNuevo.trim()
+      : productoEntrante.trim();
+    if (!nombreProd) return;
+    if (esNuevo && precioProductoNuevo === '') return;
 
     const hoy = new Date().toISOString().split('T')[0];
-    const nombreProd = productoEntrante.trim();
+
+    const categoriaNueva =
+      filtroCatIngreso !== 'Todas' ? filtroCatIngreso : 'Comida';
+    const codigoNuevo = esNuevo ? siguienteCodigoProducto() : null;
 
     const nuevoIngreso = {
-      id: `ING-${String(ingresos.length + 1).padStart(2, '0')}`,
+      // Código consecutivo automático (ING-XX)
+      id: siguienteCodigo(ingresos, 'ING'),
       fecha: hoy,
-      proveedor: proveedorIngreso.empresa,
+      proveedor: proveedorSel.empresa,
       producto: nombreProd,
       cantidad: Number(cantidadEntrante),
+      factura: facturaEntrante.trim() || 'Sin factura',
+      registradoPor: esAdmin ? 'Administrador' : 'Empleado',
+      // El empleado deja el ingreso pendiente; el admin lo aprueba al instante
+      estado: esAdmin ? 'Autorizado' : 'Pendiente por autorizar',
+      // Datos para el caso de producto nuevo
+      productoNuevo: esNuevo,
+      codigoProducto: codigoNuevo,
+      categoria: esNuevo ? categoriaNueva : null,
+      mascota: esNuevo ? mascotaProductoNuevo : null,
+      precio: esNuevo ? Number(precioProductoNuevo) : null,
+      descripcion: esNuevo ? descripcionProductoNuevo.trim() : null,
     };
+
+    // Si es administrador, el stock se aplica de inmediato (sin pasar por autorización)
+    if (esAdmin) {
+      if (esNuevo) {
+        const listaProductos = obtenerProductos();
+        const yaExiste = listaProductos.some(
+          (p) => p.nombre.toLowerCase() === nombreProd.toLowerCase()
+        );
+        if (!yaExiste) {
+          const nuevoProducto = {
+            id: codigoNuevo,
+            nombre: nombreProd,
+            categoria: categoriaNueva,
+            descripcion:
+              descripcionProductoNuevo.trim() || 'Producto ingresado por proveedor.',
+            precio: Number(precioProductoNuevo),
+            stock: Number(cantidadEntrante),
+            imagen: '/img/productos/alimento-perro.jpg',
+            estado: 'aprobado',
+            mascotas: [mascotaProductoNuevo],
+          };
+          guardarProductos([nuevoProducto, ...listaProductos]);
+        } else {
+          ajustarStockPorNombre(nombreProd, Number(cantidadEntrante));
+        }
+      } else {
+        ajustarStockPorNombre(nombreProd, Number(cantidadEntrante));
+      }
+    }
 
     guardarIngresos([nuevoIngreso, ...ingresos]);
 
     // Actualizar última entrega y añadir el producto si no estaba en su lista
     const actualizados = proveedores.map((prov) => {
-      if (prov.id !== proveedorIngreso.id) return prov;
+      if (prov.id !== proveedorSel.id) return prov;
       const yaExiste = prov.productosQueIngresa.some(
         (p) => p.toLowerCase() === nombreProd.toLowerCase()
       );
@@ -208,9 +317,7 @@ function ProveedoresEmpleadoPage() {
     });
 
     guardarProveedores(actualizados);
-    setProductoEntrante('');
-    setCantidadEntrante('');
-    setProveedorIngreso(null);
+    setMostrarModalIngreso(false);
   };
 
   const eliminarProveedor = (id) => {
@@ -229,7 +336,11 @@ function ProveedoresEmpleadoPage() {
 
   return (
     <>
-      <SidebarEmpleado activa="proveedores" />
+      {esAdmin ? (
+        <SidebarAdmin activa="proveedores" />
+      ) : (
+        <SidebarEmpleado activa="proveedores" />
+      )}
 
       <div className="panel-layout">
         <main className="contenido-panel">
@@ -242,14 +353,25 @@ function ProveedoresEmpleadoPage() {
               </p>
             </div>
 
-            <button
-              type="button"
-              className="btn btn-dark px-4 py-2 rounded-3"
-              onClick={() => setMostrarModalProveedor(true)}
-            >
-              <i className="bi bi-truck me-2" aria-hidden={true}></i>
-              Nuevo proveedor
-            </button>
+            <div className="d-flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-outline-dark px-4 py-2 rounded-3"
+                onClick={() => setMostrarModalProveedor(true)}
+              >
+                <i className="bi bi-truck me-2" aria-hidden={true}></i>
+                Nuevo proveedor
+              </button>
+              <button
+                type="button"
+                className="btn btn-dark px-4 py-2 rounded-3"
+                onClick={() => abrirModalIngreso()}
+                disabled={proveedores.length === 0}
+              >
+                <i className="bi bi-box-arrow-in-down me-2" aria-hidden={true}></i>
+                Registrar ingreso de material
+              </button>
+            </div>
           </div>
 
           {/* Tarjetas resumen */}
@@ -344,10 +466,7 @@ function ProveedoresEmpleadoPage() {
                             <button
                               type="button"
                               className="btn btn-dark btn-sm"
-                              onClick={() => {
-                                setProveedorIngreso(prov);
-                                setProductoEntrante(prov.productosQueIngresa[0] || '');
-                              }}
+                              onClick={() => abrirModalIngreso(prov)}
                             >
                               <i className="bi bi-box-arrow-in-down me-1"></i>
                               Registrar entrada
@@ -372,7 +491,18 @@ function ProveedoresEmpleadoPage() {
 
           {/* Historial de ingresos recientes */}
           <div className="card border-0 shadow-sm rounded-4 p-4">
-            <h2 className="h5 fw-bold mb-3">Historial de mercancía ingresada</h2>
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 className="h5 fw-bold mb-0">Historial de mercancía ingresada</h2>
+              <button
+                type="button"
+                className="btn btn-dark btn-sm"
+                onClick={() => abrirModalIngreso()}
+                disabled={proveedores.length === 0}
+              >
+                <i className="bi bi-plus-lg me-1"></i>
+                Registrar ingreso de material
+              </button>
+            </div>
             <div className="table-responsive">
               <table className="table table-sm align-middle mb-0">
                 <thead className="table-light">
@@ -381,7 +511,9 @@ function ProveedoresEmpleadoPage() {
                     <th>Fecha</th>
                     <th>Proveedor</th>
                     <th>Producto ingresado</th>
-                    <th className="text-end">Cantidad</th>
+                    <th>Factura</th>
+                    <th className="text-center">Cantidad</th>
+                    <th>Estado</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -390,9 +522,21 @@ function ProveedoresEmpleadoPage() {
                       <td className="fw-semibold">{ing.id}</td>
                       <td>{ing.fecha}</td>
                       <td>{ing.proveedor}</td>
-                      <td>{ing.producto}</td>
-                      <td className="text-end">
-                        <span className="badge bg-success">+{ing.cantidad} uds.</span>
+                      <td>
+                        {ing.producto}
+                        {ing.productoNuevo && (
+                          <span className="badge bg-info-subtle text-info-emphasis ms-1">
+                            Nuevo producto{ing.codigoProducto ? ` • ${ing.codigoProducto}` : ''}
+                          </span>
+                        )}
+                      </td>
+                      <td>{ing.factura || '—'}</td>
+                      <td className="text-center">{ing.cantidad} uds.</td>
+                      <td>
+                        {/* Estado de solo lectura para el empleado */}
+                        <span className={`badge ${badgeEstadoIngreso(ing.estado)}`}>
+                          {ing.estado || 'Pendiente por autorizar'}
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -511,14 +655,14 @@ function ProveedoresEmpleadoPage() {
         </div>
       )}
 
-      {/* Modal registrar entrada de mercancía */}
-      {proveedorIngreso && (
+      {/* Modal registrar ingreso de material (con selector de proveedor y producto) */}
+      {mostrarModalIngreso && (
         <div
           className="modal d-block"
           tabIndex="-1"
           role="dialog"
           style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)' }}
-          onClick={() => setProveedorIngreso(null)}
+          onClick={() => setMostrarModalIngreso(false)}
         >
           <div
             className="modal-dialog modal-dialog-centered"
@@ -528,32 +672,223 @@ function ProveedoresEmpleadoPage() {
               <div className="modal-header bg-dark text-white rounded-top-4">
                 <div>
                   <small className="text-white-50 d-block">Ingreso de mercancía</small>
-                  <h5 className="modal-title fw-bold">{proveedorIngreso.empresa}</h5>
+                  <h5 className="modal-title fw-bold">Registrar ingreso de material</h5>
                 </div>
                 <button
                   type="button"
                   className="btn-close btn-close-white"
                   aria-label="Cerrar"
-                  onClick={() => setProveedorIngreso(null)}
+                  onClick={() => setMostrarModalIngreso(false)}
                 ></button>
               </div>
 
               <form onSubmit={manejarRegistrarIngreso}>
                 <div className="modal-body p-4">
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">Producto que ingresa</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Nombre del producto"
-                      value={productoEntrante}
-                      onChange={(e) => setProductoEntrante(e.target.value)}
-                      required
-                    />
+                  {/* Código consecutivo del ingreso (solo lectura) */}
+                  <div className="alert alert-dark py-2 small mb-3">
+                    <i className="bi bi-upc-scan me-1"></i>
+                    Código de ingreso: <strong>{siguienteCodigo(ingresos, 'ING')}</strong>
                   </div>
 
-                  <div className="mb-2">
-                    <label className="form-label fw-semibold">Cantidad de unidades</label>
+                  {/* Selector de proveedor + su código dinámico */}
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Proveedor</label>
+                    <select
+                      className="form-select"
+                      value={proveedorSelId}
+                      onChange={(e) => {
+                        setProveedorSelId(e.target.value);
+                        setProductoEntrante('');
+                        // Precarga la categoría del nuevo proveedor elegido
+                        const prov = proveedores.find((p) => p.id === e.target.value);
+                        setFiltroCatIngreso(prov?.categoria || 'Todas');
+                      }}
+                      required
+                    >
+                      {proveedores.map((prov) => (
+                        <option key={prov.id} value={prov.id}>
+                          {prov.empresa}
+                        </option>
+                      ))}
+                    </select>
+                    {/* Código del proveedor seleccionado (cambia automáticamente) */}
+                    <small className="text-muted">
+                      Código proveedor: <strong>{proveedorSelId || '—'}</strong>
+                    </small>
+                  </div>
+
+                  {/* Pestañas: reabastecer existente / crear nuevo producto */}
+                  <ul className="nav nav-tabs mb-3">
+                    <li className="nav-item">
+                      <button
+                        type="button"
+                        className={`nav-link ${pestanaIngreso === 'existente' ? 'active' : ''}`}
+                        onClick={() => setPestanaIngreso('existente')}
+                      >
+                        Reabastecer existente
+                      </button>
+                    </li>
+                    <li className="nav-item">
+                      <button
+                        type="button"
+                        className={`nav-link ${pestanaIngreso === 'nuevo' ? 'active' : ''}`}
+                        onClick={() => setPestanaIngreso('nuevo')}
+                      >
+                        Nuevo producto (crear referencia)
+                      </button>
+                    </li>
+                  </ul>
+
+                  {pestanaIngreso === 'existente' ? (
+                    /* ===== Pestaña A: reabastecer un producto que ya existe ===== */
+                    <>
+                      <div className="row g-2 mb-3">
+                        <div className="col-6">
+                          <label className="form-label fw-semibold small">Tipo de mascota</label>
+                          <select
+                            className="form-select"
+                            value={filtroMascota}
+                            onChange={(e) => {
+                              setFiltroMascota(e.target.value);
+                              setProductoEntrante('');
+                            }}
+                          >
+                            <option value="Todas">Todas</option>
+                            {MASCOTAS_DISPONIBLES.map((m) => (
+                              <option key={m.clave} value={m.clave}>
+                                {m.nombre}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="col-6">
+                          <label className="form-label fw-semibold small">Categoría</label>
+                          <select
+                            className="form-select"
+                            value={filtroCatIngreso}
+                            onChange={(e) => {
+                              setFiltroCatIngreso(e.target.value);
+                              setProductoEntrante('');
+                            }}
+                          >
+                            <option value="Todas">Todas</option>
+                            <option value="Comida">Comida</option>
+                            <option value="Accesorios">Accesorios</option>
+                            <option value="Juguetes">Juguetes</option>
+                            <option value="Salud">Salud</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">Producto que ingresa</label>
+                        <select
+                          className="form-select"
+                          value={productoEntrante}
+                          onChange={(e) => setProductoEntrante(e.target.value)}
+                          required
+                        >
+                          <option value="">Selecciona un producto</option>
+                          {catalogoProductos
+                            .filter((p) => {
+                              const coincideMascota =
+                                filtroMascota === 'Todas' ||
+                                (p.mascotas && p.mascotas.includes(filtroMascota));
+                              const coincideCat =
+                                filtroCatIngreso === 'Todas' ||
+                                p.categoria === filtroCatIngreso;
+                              return coincideMascota && coincideCat;
+                            })
+                            .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+                            .map((p) => (
+                              <option key={p.id} value={p.nombre}>
+                                {p.id} • {p.nombre}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    </>
+                  ) : (
+                    /* ===== Pestaña B: crear una referencia de producto nueva ===== */
+                    <>
+                      {/* Código de producto asignado automáticamente */}
+                      <div className="alert alert-info py-2 small mb-3">
+                        <i className="bi bi-upc me-1"></i>
+                        Código nuevo producto: <strong>{siguienteCodigoProducto()}</strong>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">Nombre del producto</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          placeholder="Ej: Arena aglomerante premium"
+                          value={nombreProductoNuevo}
+                          onChange={(e) => setNombreProductoNuevo(e.target.value)}
+                          required
+                        />
+                      </div>
+
+                      <div className="row g-2 mb-3">
+                        <div className="col-6">
+                          <label className="form-label fw-semibold small">Tipo de mascota</label>
+                          <select
+                            className="form-select"
+                            value={mascotaProductoNuevo}
+                            onChange={(e) => setMascotaProductoNuevo(e.target.value)}
+                          >
+                            {MASCOTAS_DISPONIBLES.map((m) => (
+                              <option key={m.clave} value={m.clave}>
+                                {m.nombre}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="col-6">
+                          <label className="form-label fw-semibold small">Categoría</label>
+                          <select
+                            className="form-select"
+                            value={filtroCatIngreso}
+                            onChange={(e) => setFiltroCatIngreso(e.target.value)}
+                          >
+                            <option value="Comida">Comida</option>
+                            <option value="Accesorios">Accesorios</option>
+                            <option value="Juguetes">Juguetes</option>
+                            <option value="Salud">Salud</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="row g-2 mb-3">
+                        <div className="col-12">
+                          <label className="form-label fw-semibold small">Precio de venta ($)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-control"
+                            placeholder="15000"
+                            value={precioProductoNuevo}
+                            onChange={(e) => setPrecioProductoNuevo(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold small">Descripción breve</label>
+                        <textarea
+                          className="form-control"
+                          rows="2"
+                          placeholder="Breve descripción del producto..."
+                          value={descripcionProductoNuevo}
+                          onChange={(e) => setDescripcionProductoNuevo(e.target.value)}
+                        ></textarea>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Cantidad recibida</label>
                     <input
                       type="number"
                       min="1"
@@ -564,18 +899,46 @@ function ProveedoresEmpleadoPage() {
                       required
                     />
                   </div>
+
+                  <div className="mb-2">
+                    <label className="form-label fw-semibold">
+                      N° de factura / remisión (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Ej: FAC-00123"
+                      value={facturaEntrante}
+                      onChange={(e) => setFacturaEntrante(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Aviso según el rol: el admin aprueba al instante; el empleado deja pendiente */}
+                  {esAdmin ? (
+                    <div className="alert alert-success py-2 small mb-0">
+                      <i className="bi bi-check-circle me-1"></i>
+                      Como administrador, el ingreso se <strong>aprueba al instante</strong> y
+                      el stock se suma de inmediato al inventario.
+                    </div>
+                  ) : (
+                    <div className="alert alert-warning py-2 small mb-0">
+                      <i className="bi bi-info-circle me-1"></i>
+                      La entrada quedará <strong>pendiente por autorizar</strong>. El stock se
+                      sumará solo cuando el administrador la apruebe.
+                    </div>
+                  )}
                 </div>
 
                 <div className="modal-footer border-0 pt-0 px-4 pb-4">
                   <button
                     type="button"
                     className="btn btn-outline-secondary"
-                    onClick={() => setProveedorIngreso(null)}
+                    onClick={() => setMostrarModalIngreso(false)}
                   >
                     Cancelar
                   </button>
                   <button type="submit" className="btn btn-dark">
-                    Registrar entrada
+                    Registrar ingreso
                   </button>
                 </div>
               </form>

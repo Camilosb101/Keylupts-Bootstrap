@@ -60,7 +60,9 @@ const EQUIPO_INICIAL = [
 function cargarEquipo() {
   try {
     const guardado = localStorage.getItem(STORAGE_EQUIPO);
-    if (guardado) return JSON.parse(guardado);
+    const dato = guardado ? JSON.parse(guardado) : null;
+    // El equipo es una lista; si el dato está corrupto, resembramos el inicial
+    if (Array.isArray(dato)) return dato;
   } catch {
     // si falla, usa el inicial
   }

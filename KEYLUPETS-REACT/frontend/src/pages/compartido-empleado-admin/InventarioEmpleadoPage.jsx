@@ -43,7 +43,8 @@ function leerPin() {
 // Lee los ingresos de proveedor guardados
 function leerIngresos() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_INGRESOS)) || [];
+    const dato = JSON.parse(localStorage.getItem(STORAGE_INGRESOS));
+    return Array.isArray(dato) ? dato : [];
   } catch {
     return [];
   }
@@ -179,6 +180,10 @@ function InventarioEmpleadoPage({ rol = 'empleado' }) {
 
   // El administrador autoriza un ingreso: cambia el estado y actualiza el inventario
   const autorizarIngreso = (ingreso) => {
+    // Guarda anti doble-clic: si el ingreso ya fue procesado, no sumar stock otra vez
+    const actual = ingresos.find((i) => i.id === ingreso.id);
+    if (!actual || actual.estado !== 'Pendiente por autorizar') return;
+
     const listaProductos = obtenerProductos();
     const yaExiste = listaProductos.some(
       (p) => p.nombre.toLowerCase() === ingreso.producto.toLowerCase()

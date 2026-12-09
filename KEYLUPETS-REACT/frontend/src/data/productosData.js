@@ -44,7 +44,8 @@ export const MASCOTAS_DISPONIBLES = [
   { clave: 'conejos', nombre: 'Conejos', imagen: iconoConejo },
 ];
 
-export const PRODUCTOS_KEYLUPETS = [
+// Catálogo base (uso interno del módulo; se siembra en localStorage la 1ª vez)
+const PRODUCTOS_KEYLUPETS = [
   // ==================== PRODUCTOS BASE DEL EQUIPO (PROD-01 a PROD-06) ====================
   {
     id: 'PROD-01',
@@ -488,9 +489,25 @@ export const PRODUCTOS_KEYLUPETS = [
   },
 ];
 
-// Alias y datos base compartidos para Empleado y Admin
+// Alias de categorías que usan Empleado y Admin (sí se importa en varias pantallas)
 export const CATEGORIAS = CATEGORIAS_PRODUCTOS;
-export const PRODUCTOS_BASE = PRODUCTOS_KEYLUPETS;
+// Alias interno del catálogo base (no se exporta: solo lo usa obtenerProductos)
+const PRODUCTOS_BASE = PRODUCTOS_KEYLUPETS;
+
+// Imagen de respaldo cuando la foto de un producto no carga (URL inválida,
+// archivo borrado o foto subida corrupta). Evita el ícono de imagen rota.
+// Uso interno (lo aplica onErrorImagen); no se exporta.
+const IMAGEN_FALLBACK = '/img/productos/alimento-perro.jpg';
+
+// Manejador onError para las <img> de productos: si la imagen falla, cambia
+// a la de respaldo una sola vez (onerror=null evita bucles si el respaldo
+// tampoco existiera).
+export function onErrorImagen(evento) {
+  const img = evento.currentTarget;
+  if (img.src.includes(IMAGEN_FALLBACK)) return;
+  img.onerror = null;
+  img.src = IMAGEN_FALLBACK;
+}
 
 const STORAGE_KEY = 'keylupets_productos_v1';
 
@@ -508,7 +525,9 @@ export function obtenerProductos() {
   try {
     const guardados = localStorage.getItem(STORAGE_KEY);
     if (guardados) {
-      return JSON.parse(guardados);
+      const dato = JSON.parse(guardados);
+      // Solo aceptamos un array válido; si está corrupto, resembramos la base
+      if (Array.isArray(dato)) return dato;
     }
   } catch (error) {
     console.error('Error leyendo productos:', error);

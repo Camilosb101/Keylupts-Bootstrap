@@ -34,7 +34,9 @@ const STORAGE_PEDIDOS = 'keylupets_pedidos_v1';
 
 function leer(clave) {
   try {
-    return JSON.parse(localStorage.getItem(clave)) || [];
+    const dato = JSON.parse(localStorage.getItem(clave));
+    // Solo aceptamos arrays; si el dato está corrupto o es de otro tipo, [] seguro
+    return Array.isArray(dato) ? dato : [];
   } catch {
     return [];
   }
@@ -74,6 +76,11 @@ function AutorizacionesAdminPage() {
 
   // Autoriza un ingreso: suma stock (o crea el producto nuevo) y marca Autorizado
   const autorizarIngreso = (ingreso) => {
+    // Guarda anti doble-clic: si el ingreso ya no está pendiente (porque un
+    // clic anterior lo procesó), se ignora para no sumar stock dos veces.
+    const actual = ingresos.find((i) => i.id === ingreso.id);
+    if (!actual || actual.estado !== 'Pendiente por autorizar') return;
+
     const listaProductos = obtenerProductos();
     const yaExiste = listaProductos.some(
       (p) => p.nombre.toLowerCase() === ingreso.producto.toLowerCase()

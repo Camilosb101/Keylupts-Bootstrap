@@ -23,6 +23,7 @@ import {
   siguienteCodigoProducto,
   formatearPrecio,
   MASCOTAS_DISPONIBLES,
+  onErrorImagen,
 } from '../../data/productosData';
 import '../compartido-usuario-empleado-admin/empleado.css';
 import '../pantalla-usuario/usuario.css';
@@ -118,10 +119,18 @@ function CatalogoAdminPage() {
     );
   };
 
-  // Lee un archivo de imagen y lo guarda como DataURL (base64) en el estado
+  // Lee un archivo de imagen y lo guarda como DataURL (base64) en el estado.
+  // Límite de 1.5 MB: una imagen muy pesada en Base64 llenaría localStorage
+  // y lanzaría QuotaExceededError al guardar el catálogo.
   const subirImagen = (e) => {
     const archivo = e.target.files[0];
     if (!archivo) return;
+    const LIMITE_BYTES = 1.5 * 1024 * 1024;
+    if (archivo.size > LIMITE_BYTES) {
+      window.alert('La imagen supera 1.5 MB. Usa una más liviana o pega una URL.');
+      e.target.value = '';
+      return;
+    }
     const lector = new FileReader();
     lector.onload = () => setImagen(lector.result);
     lector.readAsDataURL(archivo);
@@ -146,11 +155,12 @@ function CatalogoAdminPage() {
       nombre: nombre.trim(),
       categoria,
       mascotas: mascotasSel.length > 0 ? mascotasSel : ['perro'],
-      costoProveedor: Number(costoProveedor) || 0,
-      precio: Number(precio),
-      precioOferta: Number(precioOferta) || 0,
+      // Conversión numérica blindada: nunca negativos ni NaN
+      costoProveedor: Math.max(0, Number(costoProveedor) || 0),
+      precio: Math.max(0, Number(precio) || 0),
+      precioOferta: Math.max(0, Number(precioOferta) || 0),
       stock: Math.max(0, Number(stock) || 0),
-      stockMinimo: Number(stockMinimo) || 3,
+      stockMinimo: Math.max(0, Number(stockMinimo) || 3),
       visible,
       destacado,
       imagen: imagen.trim() || '/img/productos/alimento-perro.jpg',
@@ -297,7 +307,11 @@ function CatalogoAdminPage() {
                 <div className="col" key={prod.id}>
                   <article className="card h-100 border-0 shadow-sm rounded-4 producto-card">
                     <div className="producto-img-top" style={{ cursor: 'default' }}>
-                      <img src={encodeURI(prod.imagen)} alt={prod.nombre} />
+                      <img
+                        src={encodeURI(prod.imagen)}
+                        alt={prod.nombre}
+                        onError={onErrorImagen}
+                      />
                       {/* Insignias de estado del producto */}
                       <div className="position-absolute top-0 start-0 m-2 d-flex flex-column gap-1">
                         {prod.destacado && (
@@ -552,6 +566,7 @@ function CatalogoAdminPage() {
                       <img
                         src={imagen ? encodeURI(imagen) : '/img/productos/alimento-perro.jpg'}
                         alt="Vista previa"
+                        onError={onErrorImagen}
                         style={{
                           width: '72px',
                           height: '72px',

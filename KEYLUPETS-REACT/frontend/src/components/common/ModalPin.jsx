@@ -1,3 +1,19 @@
+// ============================================================
+// ModalPin.jsx — Confirmación de acciones críticas con PIN
+// ------------------------------------------------------------
+// Ventana emergente reutilizable que pide el PIN (o la contraseña)
+// del administrador antes de ejecutar una acción sensible (eliminar
+// un producto, autorizar, cambiar un rol, etc.).
+//
+// Estados (useState):
+//   - clave: lo que el admin escribe.
+//   - error: mensaje si el PIN/contraseña es incorrecto.
+//
+// Valida con validarClaveAdmin() (utils/seguridadAdmin). Si es
+// correcto llama a onConfirmar; si no, muestra el error.
+// Lo usan CatalogoAdminPage, AutorizacionesAdminPage, PerfilesAdminPage
+// e InventarioEmpleadoPage.
+// ============================================================
 import { useState } from 'react';
 import { validarClaveAdmin } from '../../utils/seguridadAdmin';
 

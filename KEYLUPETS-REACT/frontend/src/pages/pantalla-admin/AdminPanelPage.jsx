@@ -27,7 +27,9 @@ const STORAGE_PIN = 'keylupets_pin_admin';
 // Lee una lista de localStorage de forma segura
 function leer(clave) {
   try {
-    return JSON.parse(localStorage.getItem(clave)) || [];
+    const dato = JSON.parse(localStorage.getItem(clave));
+    // Solo aceptamos arrays; si el dato está corrupto o es de otro tipo, [] seguro
+    return Array.isArray(dato) ? dato : [];
   } catch {
     return [];
   }

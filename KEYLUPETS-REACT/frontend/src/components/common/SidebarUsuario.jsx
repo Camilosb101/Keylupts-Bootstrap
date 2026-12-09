@@ -81,10 +81,17 @@ function SidebarUsuario({ activa = 'catalogo' }) {
     setPerfilAbierto(false);
   };
 
-  // Cambia la foto de perfil leyendo el archivo elegido y convirtiéndolo a base64
+  // Cambia la foto de perfil leyendo el archivo elegido y convirtiéndolo a base64.
+  // Límite de 1.5 MB para no desbordar localStorage (QuotaExceededError).
   const cambiarFoto = (e) => {
     const archivo = e.target.files[0];
     if (!archivo) return;
+    const LIMITE_BYTES = 1.5 * 1024 * 1024;
+    if (archivo.size > LIMITE_BYTES) {
+      window.alert('La imagen supera 1.5 MB. Elige una foto más liviana.');
+      e.target.value = '';
+      return;
+    }
     const lector = new FileReader();
     lector.onload = () => setFotoPerfil(lector.result);
     lector.readAsDataURL(archivo);

@@ -15,12 +15,10 @@ import '../../pages/compartido-usuario-empleado-admin/empleado.css';
 // Cuenta cuántas autorizaciones hay pendientes (ingresos + solicitudes de pedidos)
 function contarPendientes() {
   try {
-    const ingresos = JSON.parse(
-      localStorage.getItem('keylupets_ingresos_prov_v1') || '[]'
-    );
-    const solicitudes = JSON.parse(
-      localStorage.getItem('keylupets_solicitudes_admin') || '[]'
-    );
+    const ingDato = JSON.parse(localStorage.getItem('keylupets_ingresos_prov_v1'));
+    const solDato = JSON.parse(localStorage.getItem('keylupets_solicitudes_admin'));
+    const ingresos = Array.isArray(ingDato) ? ingDato : [];
+    const solicitudes = Array.isArray(solDato) ? solDato : [];
     const ingresosPend = ingresos.filter(
       (i) => i.estado === 'Pendiente por autorizar'
     ).length;

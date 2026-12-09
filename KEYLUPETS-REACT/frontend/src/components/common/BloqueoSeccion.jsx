@@ -1,3 +1,19 @@
+// ============================================================
+// BloqueoSeccion.jsx — Candado por PIN de las secciones admin
+// ------------------------------------------------------------
+// Componente "envoltorio" que protege las secciones sensibles del
+// panel admin (Inventario, Autorizaciones, Equipo, Reportes). Se usa
+// en App.jsx rodeando esas rutas.
+//
+// Estado (useState):
+//   - desbloqueado: arranca leyendo sesionDesbloqueada() (sessionStorage).
+//   - clave / error: entrada del PIN y mensaje de fallo.
+//
+// Si la sesión no está verificada (o caducó a los 10 min), muestra la
+// tarjeta "Acceso Protegido" pidiendo PIN/contraseña; al validar con
+// validarClaveAdmin() marca el desbloqueo y deja ver los children.
+// El botón "Bloquear sesión" del SidebarAdmin limpia esa verificación.
+// ============================================================
 import { useState } from 'react';
 import SidebarAdmin from './SidebarAdmin';
 import {

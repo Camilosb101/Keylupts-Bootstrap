@@ -155,7 +155,9 @@ const STORAGE_ING = 'keylupets_ingresos_prov_v1';
 function cargarLocal(clave, valorBase) {
   try {
     const guardado = localStorage.getItem(clave);
-    if (guardado) return JSON.parse(guardado);
+    const dato = guardado ? JSON.parse(guardado) : null;
+    // Proveedores e ingresos son listas; si el dato está corrupto, resembramos la base
+    if (Array.isArray(dato)) return dato;
   } catch (error) {
     console.error('Error cargando datos:', error);
   }
@@ -288,7 +290,8 @@ function ProveedoresEmpleadoPage({ rol = 'empleado' }) {
       fecha: hoy,
       proveedor: proveedorSel.empresa,
       producto: nombreProd,
-      cantidad: Number(cantidadEntrante),
+      // Cantidad siempre positiva (nunca negativa ni NaN)
+      cantidad: Math.max(1, Number(cantidadEntrante) || 0),
       factura: facturaEntrante.trim() || 'Sin factura',
       registradoPor: esAdmin ? 'Administrador' : 'Empleado',
       // El empleado deja el ingreso pendiente; el admin lo aprueba al instante
@@ -298,7 +301,7 @@ function ProveedoresEmpleadoPage({ rol = 'empleado' }) {
       codigoProducto: codigoNuevo,
       categoria: esNuevo ? categoriaNueva : null,
       mascota: esNuevo ? mascotaProductoNuevo : null,
-      precio: esNuevo ? Number(precioProductoNuevo) : null,
+      precio: esNuevo ? Math.max(0, Number(precioProductoNuevo) || 0) : null,
       descripcion: esNuevo ? descripcionProductoNuevo.trim() : null,
     };
 

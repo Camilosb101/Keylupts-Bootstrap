@@ -12,7 +12,8 @@ const SESSION_KEY = 'keylupets_admin_desbloqueo';
 const VENCIMIENTO_MS = 10 * 60 * 1000;
 
 // Lee el PIN actual del administrador (si no hay, usa 1234)
-export function leerPinAdmin() {
+// Uso interno del módulo (lo consume validarClaveAdmin); no se exporta.
+function leerPinAdmin() {
   return localStorage.getItem(STORAGE_PIN) || PIN_POR_DEFECTO;
 }
 

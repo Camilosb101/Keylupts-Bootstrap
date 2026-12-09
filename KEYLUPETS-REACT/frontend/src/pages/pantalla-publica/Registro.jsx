@@ -14,7 +14,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { obtenerRolPorCorreo } from './Login';
+import { obtenerRolPorCorreo, leerLista } from './Login';
 import './Login.css';
 
 function Registro() {
@@ -42,7 +42,7 @@ function Registro() {
       return;
     }
 
-    const guardados = JSON.parse(localStorage.getItem('usuariosRegistrados')) || [];
+    const guardados = leerLista('usuariosRegistrados');
     const yaExiste = guardados.some((u) => u.correo.toLowerCase() === correoNormalizado);
 
     if (yaExiste) {

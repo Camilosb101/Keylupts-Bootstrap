@@ -29,6 +29,7 @@ import {
   MASCOTAS_DISPONIBLES,
   formatearPrecio,
   ajustarStockPorId,
+  onErrorImagen,
 } from '../../data/productosData';
 import '../compartido-usuario-empleado-admin/empleado.css';
 import './usuario.css';
@@ -89,7 +90,9 @@ const CONFIG_VISTAS = {
 function leerStorage(clave) {
   try {
     const guardado = localStorage.getItem(clave);
-    return guardado ? JSON.parse(guardado) : [];
+    const dato = guardado ? JSON.parse(guardado) : [];
+    // Carrito y pedidos siempre deben ser arrays; si no, devolvemos [] seguro
+    return Array.isArray(dato) ? dato : [];
   } catch {
     return [];
   }
@@ -606,6 +609,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                             <img
                               src={encodeURI(producto.imagen)}
                               alt={producto.nombre}
+                              onError={onErrorImagen}
                             />
                             {/* Botón flotante discreto que aparece al pasar el mouse */}
                             <span className="producto-vista-rapida">
@@ -754,6 +758,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                   <img
                     src={encodeURI(productoDetalle.imagen)}
                     alt={productoDetalle.nombre}
+                    onError={onErrorImagen}
                   />
                 </div>
 

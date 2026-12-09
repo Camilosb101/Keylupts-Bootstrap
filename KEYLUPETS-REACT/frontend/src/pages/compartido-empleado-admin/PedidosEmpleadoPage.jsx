@@ -152,7 +152,9 @@ export function obtenerPedidos() {
   try {
     const guardados = localStorage.getItem(STORAGE_PEDIDOS);
     if (guardados) {
-      return JSON.parse(guardados);
+      const dato = JSON.parse(guardados);
+      // Solo aceptamos un array válido; si está corrupto, resembramos la base
+      if (Array.isArray(dato)) return dato;
     }
   } catch (error) {
     console.error('Error leyendo pedidos:', error);
@@ -276,10 +278,15 @@ function PedidosEmpleadoPage({ rol = 'empleado' }) {
     );
     if (!confirmado) return;
 
-    // Se guarda la solicitud en una lista aparte para que el admin la revise
-    const solicitudes = JSON.parse(
-      localStorage.getItem('keylupets_solicitudes_admin') || '[]'
-    );
+    // Se guarda la solicitud en una lista aparte para que el admin la revise.
+    // Lectura tolerante a datos corruptos: si falla, parte de lista vacía.
+    let solicitudes = [];
+    try {
+      const dato = JSON.parse(localStorage.getItem('keylupets_solicitudes_admin'));
+      solicitudes = Array.isArray(dato) ? dato : [];
+    } catch {
+      solicitudes = [];
+    }
     solicitudes.unshift({
       id: `SOL-${Date.now().toString().slice(-5)}`,
       tipo,

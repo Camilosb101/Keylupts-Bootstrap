@@ -63,7 +63,8 @@ export default function ReportesAdminPage() {
   const productos = obtenerProductos();
   const ingresos = (() => {
     try {
-      return JSON.parse(localStorage.getItem('keylupets_ingresos_prov_v1')) || [];
+      const dato = JSON.parse(localStorage.getItem('keylupets_ingresos_prov_v1'));
+      return Array.isArray(dato) ? dato : [];
     } catch {
       return [];
     }

@@ -20,6 +20,7 @@ import {
   CATEGORIAS,
   obtenerProductos,
   formatearPrecio,
+  onErrorImagen,
 } from '../../data/productosData';
 import '../compartido-usuario-empleado-admin/empleado.css';
 
@@ -134,7 +135,11 @@ function CatalogoEmpleadoPage() {
                   >
                     {/* Imagen del producto para identificarlo visualmente */}
                     <div className="img-catalogo-emp">
-                      <img src={encodeURI(producto.imagen)} alt={producto.nombre} />
+                      <img
+                        src={encodeURI(producto.imagen)}
+                        alt={producto.nombre}
+                        onError={onErrorImagen}
+                      />
                       {/* Cinta de alerta cuando está agotado o por acabarse */}
                       {producto.stock <= 0 && (
                         <span className="cinta-stock cinta-agotado">Agotado</span>
@@ -212,6 +217,7 @@ function CatalogoEmpleadoPage() {
                 <img
                   src={encodeURI(productoSeleccionado.imagen)}
                   alt={productoSeleccionado.nombre}
+                  onError={onErrorImagen}
                 />
               </div>
 

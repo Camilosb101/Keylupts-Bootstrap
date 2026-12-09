@@ -14,6 +14,7 @@
 // ============================================================
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { leerLista } from './Login';
 import './Login.css';
 
 function RecuperarPassword() {
@@ -41,7 +42,7 @@ function RecuperarPassword() {
       return;
     }
 
-    const guardados = JSON.parse(localStorage.getItem('usuariosRegistrados')) || [];
+    const guardados = leerLista('usuariosRegistrados');
     const indice = guardados.findIndex(
       (u) => u.correo.toLowerCase() === correoNormalizado
     );

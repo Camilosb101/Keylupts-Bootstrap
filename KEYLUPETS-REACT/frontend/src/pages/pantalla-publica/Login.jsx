@@ -31,6 +31,18 @@ const USUARIOS_BASE = [
   { correo: 'usuario@gmail.com', contrasena: '123', rol: 'usuario', nombre: 'Usuario' },
 ];
 
+// Lee una lista (array) de localStorage de forma segura: si el dato está
+// corrupto o no es un array, devuelve [] en vez de romper el login.
+// Se exporta para reusarla en Registro y RecuperarPassword.
+export function leerLista(clave) {
+  try {
+    const dato = JSON.parse(localStorage.getItem(clave));
+    return Array.isArray(dato) ? dato : [];
+  } catch {
+    return [];
+  }
+}
+
 // Regla automática: @admin -> admin | @empleado -> empleado | correo personal -> usuario
 export const obtenerRolPorCorreo = (correo) => {
   const correoLimpio = correo.trim().toLowerCase();
@@ -59,7 +71,7 @@ function Login() {
     const correoNormalizado = correo.trim().toLowerCase();
 
     // 1) Primero se valida contra el equipo creado por el administrador (keylupets_equipo)
-    const equipo = JSON.parse(localStorage.getItem('keylupets_equipo')) || [];
+    const equipo = leerLista('keylupets_equipo');
     const miembro = equipo.find(
       (u) => u.correo.toLowerCase() === correoNormalizado && u.contrasena === contrasena
     );
@@ -82,7 +94,7 @@ function Login() {
     }
 
     // 2) Si no está en el equipo, se usa el flujo original (usuarios base + registrados)
-    const guardados = JSON.parse(localStorage.getItem('usuariosRegistrados')) || [];
+    const guardados = leerLista('usuariosRegistrados');
     const todosLosUsuarios = [...USUARIOS_BASE, ...guardados];
 
     const usuarioValido = todosLosUsuarios.find(

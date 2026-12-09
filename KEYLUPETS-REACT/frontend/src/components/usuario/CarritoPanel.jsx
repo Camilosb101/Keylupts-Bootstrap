@@ -16,7 +16,7 @@
 // no cobra de verdad. Los pagos digitales se confirman automáticamente.
 // ============================================================
 import { useState } from 'react';
-import { formatearPrecio } from '../../data/productosData';
+import { formatearPrecio, onErrorImagen } from '../../data/productosData';
 
 function CarritoPanel({
   abierto,
@@ -112,8 +112,11 @@ function CarritoPanel({
     setCvv('');
   };
 
-  // Botón "Simular pago exitoso": muestra carga y luego confirma el pedido
+  // Botón "Simular pago exitoso": muestra carga y luego confirma el pedido.
+  // Guarda anti doble-clic: si ya salimos de la pasarela, ignora el clic
+  // repetido para no registrar el pedido dos veces (race condition).
   const simularPagoExitoso = () => {
+    if (fasePago !== 'pasarela') return;
     setFasePago('procesando');
     setTimeout(() => {
       finalizarPedido();
@@ -164,6 +167,7 @@ function CarritoPanel({
                       src={encodeURI(item.imagen)}
                       alt={item.nombre}
                       className="carrito-item-thumb"
+                      onError={onErrorImagen}
                     />
                     <div className="flex-grow-1 min-w-0">
                       <div className="fw-bold small text-truncate">{item.nombre}</div>

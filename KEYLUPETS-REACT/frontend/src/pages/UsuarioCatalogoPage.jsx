@@ -68,25 +68,9 @@ const MASCOTA_EJEMPLO = [
     peso: '26',
     color: 'Dorado claro',
     esterilizado: 'Sí',
-    alergias: 'Ninguna conocida',
-    notas: 'Le encantan los snacks naturales y jugar con pelota.',
+    comidaFavorita: 'Alimento para perro adulto y snacks naturales horneados',
+    alergias: 'Ninguna conocida. Cepillado 2 veces por semana.',
     foto: '/img/productos/alimento-perro.jpg',
-    vacunas: [
-      {
-        id: 'VAC-DEMO-1',
-        nombre: 'Antirrábica',
-        fechaAplicacion: '2026-03-15',
-        proximaDosis: '2027-03-15',
-        estado: 'Al día',
-      },
-      {
-        id: 'VAC-DEMO-2',
-        nombre: 'Pentavalente (Refuerzo)',
-        fechaAplicacion: '2026-02-10',
-        proximaDosis: '2027-02-10',
-        estado: 'Al día',
-      },
-    ],
   },
 ];
 
@@ -121,7 +105,7 @@ export default function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   const [carrito, setCarrito] = useState(() => leerStorage('keylupets_carrito', []));
   const [pedidos, setPedidos] = useState(() => leerStorage('keylupets_pedidos', []));
   const [mascotas, setMascotas] = useState(() =>
-    leerStorage('keylupets_mascotas', MASCOTA_EJEMPLO)
+    leerStorage('keylupets_mascotas_v2', MASCOTA_EJEMPLO)
   );
 
   const [busqueda, setBusqueda] = useState('');
@@ -141,7 +125,7 @@ export default function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   }, [pedidos]);
 
   useEffect(() => {
-    localStorage.setItem('keylupets_mascotas', JSON.stringify(mascotas));
+    localStorage.setItem('keylupets_mascotas_v2', JSON.stringify(mascotas));
   }, [mascotas]);
 
   useEffect(() => {
@@ -555,7 +539,11 @@ export default function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                         onClick={() => setProductoDetalle(prod)}
                       >
                         <img src={prod.imagen} alt={prod.nombre} loading="lazy" />
-                        <span className="kp-u-stock-chip">Stock: {prod.stock}</span>
+                        {prod.stock > 0 && prod.stock < 3 && (
+                          <span className="kp-u-stock-chip kp-u-stock-low">
+                            Pocas unidades
+                          </span>
+                        )}
                       </div>
 
                       <div className="kp-u-product-body">
@@ -749,8 +737,21 @@ export default function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                   {productoDetalle.descripcion}
                 </p>
                 <p style={{ fontSize: '0.88rem', color: '#475569' }}>
-                  Código: <strong>{productoDetalle.id}</strong> · Disponibles:{' '}
-                  <strong>{productoDetalle.stock} unidades</strong>
+                  Código: <strong>{productoDetalle.id}</strong>
+                  {productoDetalle.stock > 0 && productoDetalle.stock < 3 && (
+                    <span
+                      className="kp-u-stock-low"
+                      style={{
+                        marginLeft: '0.6rem',
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '999px',
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                      }}
+                    >
+                      Pocas unidades
+                    </span>
+                  )}
                 </p>
                 <div
                   style={{

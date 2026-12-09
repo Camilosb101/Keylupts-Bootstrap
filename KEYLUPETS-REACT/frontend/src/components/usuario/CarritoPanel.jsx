@@ -13,22 +13,12 @@ export default function CarritoPanel({
 }) {
   const [paso, setPaso] = useState('carrito');
   const [metodoPago, setMetodoPago] = useState('Transferencia Nequi');
-  const [direccion, setDireccion] = useState(perfil?.direccion || '');
-  const [telefono, setTelefono] = useState(perfil?.telefono || '');
-  const [referenciaNequi, setReferenciaNequi] = useState('');
-  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (abierto) {
-      setDireccion(perfil?.direccion || '');
-      setTelefono(perfil?.telefono || '');
-      setError('');
-    } else {
+    if (!abierto) {
       setPaso('carrito');
-      setReferenciaNequi('');
-      setError('');
     }
-  }, [abierto, perfil]);
+  }, [abierto]);
 
   if (!abierto) return null;
 
@@ -38,27 +28,15 @@ export default function CarritoPanel({
 
   const handleConfirmar = (e) => {
     e.preventDefault();
-    setError('');
-
-    const telLimpio = telefono.replace(/\D/g, '');
-    if (telLimpio.length !== 10) {
-      setError('Ingresa un número de celular válido de 10 dígitos.');
-      return;
-    }
-
-    if (!esPagoEnTienda && direccion.trim().length < 6) {
-      setError('Ingresa una dirección de entrega completa (mínimo 6 caracteres).');
-      return;
-    }
 
     onConfirmarPedido({
       metodoPago,
       direccion: esPagoEnTienda
         ? 'Recogida en tienda KeyluPets'
-        : direccion.trim(),
-      telefono: telLimpio,
+        : perfil?.direccion?.trim() || 'Dirección registrada en Mi perfil',
+      telefono: perfil?.telefono || '',
       correo: perfil?.correo || 'usuario@keylupets.com',
-      referenciaNequi: esPagoEnTienda ? '' : referenciaNequi.trim(),
+      referenciaNequi: '',
       items: carrito.map((item) => ({
         id: item.id,
         nombre: item.nombre,
@@ -70,7 +48,6 @@ export default function CarritoPanel({
     });
 
     setPaso('carrito');
-    setReferenciaNequi('');
     onCerrar();
   };
 
@@ -84,7 +61,6 @@ export default function CarritoPanel({
         aria-modal="true"
         aria-label="Carrito de compras"
       >
-        {/* Encabezado */}
         <div className="kp-u-drawer-header">
           <div>
             <p className="kp-u-eyebrow">
@@ -107,7 +83,6 @@ export default function CarritoPanel({
           </button>
         </div>
 
-        {/* Paso 1: Lista de productos con foto */}
         {paso === 'carrito' && (
           <>
             <div className="kp-u-drawer-body">
@@ -127,7 +102,7 @@ export default function CarritoPanel({
                     <div className="kp-u-cart-info">
                       <h4>{item.nombre}</h4>
                       <div style={{ fontSize: '0.84rem', color: '#64748b' }}>
-                        {formatearPrecio(item.precio)} c/u · Stock: {item.stock}
+                        {formatearPrecio(item.precio)} c/u
                       </div>
 
                       <div
@@ -205,16 +180,12 @@ export default function CarritoPanel({
           </>
         )}
 
-        {/* Paso 2: Formulario de pago (Solo Nequi o Tienda, sin campo de correo) */}
         {paso === 'pago' && (
           <form
             onSubmit={handleConfirmar}
             style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
           >
             <div className="kp-u-drawer-body">
-              {error && <div className="kp-u-error-msg">{error}</div>}
-
-              {/* Confirmación automática usando el correo de la cuenta */}
               <div className="kp-u-info-banner">
                 <i
                   className="bi bi-envelope-check"
@@ -248,10 +219,7 @@ export default function CarritoPanel({
                 <select
                   id="kp-medio-pago"
                   value={metodoPago}
-                  onChange={(e) => {
-                    setMetodoPago(e.target.value);
-                    setError('');
-                  }}
+                  onChange={(e) => setMetodoPago(e.target.value)}
                 >
                   <option value="Transferencia Nequi">Transferencia Nequi</option>
                   <option value="Pago en tienda">Pago en tienda (recoger en local)</option>
@@ -259,65 +227,23 @@ export default function CarritoPanel({
               </div>
 
               {!esPagoEnTienda ? (
-                <>
-                  <div className="kp-u-payment-box kp-u-nequi-box">
-                    <strong style={{ display: 'block', marginBottom: '0.25rem' }}>
-                      <i className="bi bi-phone" aria-hidden="true"></i> Datos para transferir por Nequi
-                    </strong>
-                    Número Nequi: <strong>310 555 0192</strong> (KeyluPets Tienda)
-                    <br />
-                    Envía el valor exacto de <strong>{formatearPrecio(total)}</strong> y conserva tu comprobante.
-                  </div>
-
-                  <div className="kp-u-field">
-                    <label htmlFor="kp-direccion">Dirección de entrega</label>
-                    <input
-                      id="kp-direccion"
-                      type="text"
-                      placeholder="Ej: Calle 145 # 91-20, Apto 302"
-                      value={direccion}
-                      onChange={(e) => setDireccion(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="kp-u-field">
-                    <label htmlFor="kp-ref-nequi">
-                      Referencia de transferencia Nequi (opcional)
-                    </label>
-                    <input
-                      id="kp-ref-nequi"
-                      type="text"
-                      placeholder="Ej: M12345678"
-                      value={referenciaNequi}
-                      onChange={(e) => setReferenciaNequi(e.target.value)}
-                    />
-                  </div>
-                </>
+                <div className="kp-u-payment-box kp-u-nequi-box">
+                  <strong style={{ display: 'block', marginBottom: '0.25rem' }}>
+                    <i className="bi bi-phone" aria-hidden="true"></i> Datos para transferir por Nequi
+                  </strong>
+                  Número Nequi: <strong>310 555 0192</strong> (KeyluPets Tienda)
+                  <br />
+                  Envía el valor exacto de <strong>{formatearPrecio(total)}</strong> y conserva tu comprobante.
+                </div>
               ) : (
                 <div className="kp-u-payment-box kp-u-store-box">
                   <strong style={{ display: 'block', marginBottom: '0.25rem' }}>
                     <i className="bi bi-shop" aria-hidden="true"></i> Recogida y pago en tienda
                   </strong>
-                  No necesitas ingresar dirección de domicilio. Tu pedido quedará reservado
-                  para pagar en efectivo o Nequi al momento de recogerlo en nuestra tienda.
+                  Tu pedido quedará reservado para pagar en efectivo o Nequi al momento de recogerlo en nuestra tienda.
                 </div>
               )}
 
-              <div className="kp-u-field">
-                <label htmlFor="kp-telefono">Celular de contacto (10 dígitos)</label>
-                <input
-                  id="kp-telefono"
-                  type="tel"
-                  inputMode="numeric"
-                  placeholder="Ej: 3001234567"
-                  value={telefono}
-                  onChange={(e) => setTelefono(e.target.value)}
-                  required
-                />
-              </div>
-
-              {/* Resumen visual mini de los productos */}
               <div
                 style={{
                   borderTop: '1px solid #f1e7df',

@@ -500,3 +500,32 @@ export function obtenerProductos() {
 export function guardarProductos(lista) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
 }
+
+// Suma (delta positivo) o resta (delta negativo) unidades al stock de un producto por su id.
+// El stock nunca baja de 0. Devuelve true si encontró el producto.
+export function ajustarStockPorId(id, delta) {
+  const lista = obtenerProductos();
+  let encontrado = false;
+  const actualizada = lista.map((p) => {
+    if (p.id !== id) return p;
+    encontrado = true;
+    return { ...p, stock: Math.max(0, Number(p.stock) + delta) };
+  });
+  if (encontrado) guardarProductos(actualizada);
+  return encontrado;
+}
+
+// Igual que ajustarStockPorId pero busca el producto por nombre (sin distinguir mayúsculas).
+// Útil cuando solo se tiene el nombre (ej. ingresos de proveedor escritos a mano).
+export function ajustarStockPorNombre(nombre, delta) {
+  const lista = obtenerProductos();
+  const objetivo = (nombre || '').trim().toLowerCase();
+  let encontrado = false;
+  const actualizada = lista.map((p) => {
+    if (p.nombre.toLowerCase() !== objetivo) return p;
+    encontrado = true;
+    return { ...p, stock: Math.max(0, Number(p.stock) + delta) };
+  });
+  if (encontrado) guardarProductos(actualizada);
+  return encontrado;
+}

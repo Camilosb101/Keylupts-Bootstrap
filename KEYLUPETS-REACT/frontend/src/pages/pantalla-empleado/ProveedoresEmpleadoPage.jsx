@@ -60,6 +60,9 @@ const INGRESOS_INICIALES = [
     proveedor: 'NutriPet Distribuciones S.A.S.',
     producto: 'Alimento para gato',
     cantidad: 20,
+    factura: 'FAC-1205',
+    registradoPor: 'Empleado',
+    estado: 'Autorizado',
   },
   {
     id: 'ING-02',
@@ -67,6 +70,9 @@ const INGRESOS_INICIALES = [
     proveedor: 'Accesorios Patitas del Sur',
     producto: 'Cama para perro',
     cantidad: 8,
+    factura: 'FAC-1203',
+    registradoPor: 'Empleado',
+    estado: 'Autorizado',
   },
   {
     id: 'ING-03',
@@ -74,8 +80,23 @@ const INGRESOS_INICIALES = [
     proveedor: 'BioVet Salud Animal',
     producto: 'Vitamina para mascota',
     cantidad: 12,
+    factura: 'FAC-1201',
+    registradoPor: 'Empleado',
+    estado: 'Pendiente por autorizar',
   },
 ];
+
+// Devuelve las clases de la insignia según el estado del ingreso
+function badgeEstadoIngreso(estado) {
+  switch (estado) {
+    case 'Autorizado':
+      return 'bg-success';
+    case 'Rechazado':
+      return 'bg-danger';
+    default:
+      return 'bg-warning text-dark';
+  }
+}
 
 const STORAGE_PROV = 'keylupets_proveedores_v1';
 const STORAGE_ING = 'keylupets_ingresos_prov_v1';

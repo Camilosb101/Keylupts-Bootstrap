@@ -4,6 +4,7 @@ require('dotenv').config();
 
 const pool = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+const pagosRoutes = require('./routes/pagosRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -21,6 +22,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/pagos', pagosRoutes);
 
 app.listen(PORT, () => {
   console.log(`Servidor de KeyluPets corriendo en http://localhost:${PORT}`);

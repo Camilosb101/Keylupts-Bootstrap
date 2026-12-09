@@ -74,6 +74,26 @@ function leerStorage(clave) {
   }
 }
 
+// Devuelve las clases de color del badge según el estado del pedido
+function clasesEstadoPedido(estado) {
+  switch (estado) {
+    case 'Pendiente':
+      return 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+    case 'Realizado':
+      return 'bg-success-subtle text-success border border-success-subtle';
+    case 'En preparación':
+      return 'bg-info-subtle text-info-emphasis border border-info-subtle';
+    case 'Listo':
+      return 'bg-primary-subtle text-primary-emphasis border border-primary-subtle';
+    case 'Finalizado':
+      return 'bg-dark text-white';
+    case 'Cancelado':
+      return 'bg-danger-subtle text-danger border border-danger-subtle';
+    default:
+      return 'bg-secondary-subtle text-secondary';
+  }
+}
+
 function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   const config = CONFIG_VISTAS[vista] || CONFIG_VISTAS.catalogo;
 
@@ -185,13 +205,43 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   };
 
   const registrarPedido = (nuevoPedido) => {
-    // 1. Guarda el pedido en el historial del cliente (como siempre)
+    // El pedido llega ya PAGADO desde la pasarela simulada del carrito.
+    // 1. Lo guarda en el historial del cliente
     setPedidos((prev) => [nuevoPedido, ...prev]);
 
-    // 2. También lo registra en la lista de pedidos del empleado/admin para que vean la venta
+    // 2. Lo registra en la lista del empleado/admin para que vean la venta
     registrarPedidoParaEmpleado(nuevoPedido);
 
     setCarrito([]);
+  };
+
+  // Estados en los que ya NO se puede cancelar un pedido
+  const NO_CANCELABLES = ['Listo', 'Finalizado', 'Cancelado'];
+
+  // El cliente cancela su pedido (solo si aún no está listo/finalizado/cancelado)
+  const cancelarPedido = (idPedido) => {
+    const confirmado = window.confirm(
+      '¿Seguro que deseas cancelar este pedido?'
+    );
+    if (!confirmado) return;
+
+    // Actualiza el historial del cliente
+    setPedidos((prev) =>
+      prev.map((p) =>
+        p.id === idPedido && !NO_CANCELABLES.includes(p.estado)
+          ? { ...p, estado: 'Cancelado' }
+          : p
+      )
+    );
+
+    // Actualiza la lista del empleado/admin
+    const listaEmpleado = leerStorage('keylupets_pedidos_v1');
+    const actualizada = listaEmpleado.map((p) =>
+      p.id === idPedido && !NO_CANCELABLES.includes(p.estado)
+        ? { ...p, estado: 'Cancelado' }
+        : p
+    );
+    localStorage.setItem('keylupets_pedidos_v1', JSON.stringify(actualizada));
   };
 
   // Adapta el pedido del cliente al formato que usa la pantalla de Pedidos (empleado/admin)
@@ -214,14 +264,25 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
     const pedidoEmpleado = {
       id: pedidoCliente.id,
       cliente: usuario?.nombre || 'Cliente en línea',
-      telefono: 'Compra web',
-      entrega: pedidoCliente.direccion || 'Domicilio',
+      // Teléfono y correo reales del cliente (campos propios, no en Observaciones)
+      telefono: pedidoCliente.telefono || 'Sin registrar',
+      correo: pedidoCliente.correo,
+      // La tienda solo maneja recogida en tienda (sin domicilios)
+      entrega: 'Recoge en tienda',
       fecha: new Date().toISOString().split('T')[0],
       producto: resumenProducto,
       cantidad: unidadesTotales,
       total: pedidoCliente.total,
-      estado: 'Pendiente',
-      notas: `Pago: ${pedidoCliente.medioPago}. Correo: ${pedidoCliente.correo}`,
+      // El pago ya viene aprobado por la pasarela, así que entra listo para gestionar
+      estado: 'En preparación',
+      // Datos de pago reales que trae el pedido pagado
+      medioPago: pedidoCliente.medioPago,
+      tipoPago: 'digital', // compra web = pasarela (confirmación automática)
+      estadoPago: pedidoCliente.estadoPago || 'Pagado',
+      referenciaPago: pedidoCliente.referenciaPago,
+      fechaPago: pedidoCliente.fechaPago,
+      // Observaciones: solo notas del cliente (si no hay, queda vacío)
+      notas: pedidoCliente.notas || '',
       // Se guarda el detalle completo para mostrar todos los productos en el modal
       items: pedidoCliente.items,
     };
@@ -330,7 +391,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                           <span className="badge bg-dark me-2">{pedido.id}</span>
                           <small className="text-muted">{pedido.fecha}</small>
                         </div>
-                        <span className="badge bg-success-subtle text-success border border-success-subtle">
+                        <span className={`badge ${clasesEstadoPedido(pedido.estado)}`}>
                           {pedido.estado}
                         </span>
                       </div>
@@ -371,6 +432,20 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                           </div>
                         </div>
                       </div>
+
+                      {/* Botón Cancelar: solo si el pedido aún no está Listo/Finalizado/Cancelado */}
+                      {!NO_CANCELABLES.includes(pedido.estado) && (
+                        <div className="pt-3 mt-3 border-top text-end">
+                          <button
+                            type="button"
+                            className="btn btn-outline-danger btn-sm"
+                            onClick={() => cancelarPedido(pedido.id)}
+                          >
+                            <i className="bi bi-x-circle me-1"></i>
+                            Cancelar pedido
+                          </button>
+                        </div>
+                      )}
                     </article>
                   ))}
                 </div>

@@ -107,9 +107,27 @@ function CatalogoEmpleadoPage() {
           <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
             {productosFiltrados.map((producto) => {
               const badgeStock = obtenerBadgeStock(producto.stock);
+              // Marca visual cuando el producto está agotado o en últimas unidades
+              const esCritico = producto.stock <= 3;
               return (
                 <div className="col" key={producto.id}>
-                  <article className="card h-100 border-0 shadow-sm rounded-4">
+                  <article
+                    className={`card h-100 border-0 shadow-sm rounded-4 card-catalogo-emp ${
+                      esCritico ? 'card-stock-critico' : ''
+                    }`}
+                  >
+                    {/* Imagen del producto para identificarlo visualmente */}
+                    <div className="img-catalogo-emp">
+                      <img src={encodeURI(producto.imagen)} alt={producto.nombre} />
+                      {/* Cinta de alerta cuando está agotado o por acabarse */}
+                      {producto.stock <= 0 && (
+                        <span className="cinta-stock cinta-agotado">Agotado</span>
+                      )}
+                      {producto.stock > 0 && producto.stock <= 3 && (
+                        <span className="cinta-stock cinta-poracabar">Por acabarse</span>
+                      )}
+                    </div>
+
                     <div className="card-body d-flex flex-column justify-content-between p-4">
                       <div>
                         <div className="d-flex justify-content-between align-items-center mb-2 gap-2">
@@ -171,6 +189,14 @@ function CatalogoEmpleadoPage() {
                   aria-label="Cerrar"
                   onClick={cerrarDetalle}
                 ></button>
+              </div>
+
+              {/* Imagen del producto en el detalle */}
+              <div className="img-detalle-emp">
+                <img
+                  src={encodeURI(productoSeleccionado.imagen)}
+                  alt={productoSeleccionado.nombre}
+                />
               </div>
 
               <div className="modal-body p-4">

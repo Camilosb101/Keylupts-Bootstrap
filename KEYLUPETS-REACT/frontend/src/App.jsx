@@ -10,7 +10,7 @@ import AdminPanelPage from './pages/AdminPanelPage';
 import CatalogoAdminPage from './pages/CatalogoAdminPage';
 import PerfilesAdminPage from './pages/PerfilesAdminPage';
 import ReportesAdminPage from './pages/ReportesAdminPage';
-import UsuarioCatalogoPage from './pages/UsuarioCatalogoPage'; // <--- NUEVO (1)
+import UsuarioCatalogoPage from './pages/UsuarioCatalogoPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -34,13 +34,15 @@ export default function App() {
         <Route path="/admin/perfiles" element={<PerfilesAdminPage />} />
         <Route path="/admin/reportes" element={<ReportesAdminPage />} />
 
-        {/* Rutas Usuario / Cliente - NUEVO (2) */}
+        {/* Rutas Usuario / Cliente */}
         <Route path="/usuario" element={<UsuarioCatalogoPage vista="catalogo" />} />
         <Route path="/usuario/comida" element={<UsuarioCatalogoPage vista="comida" />} />
         <Route path="/usuario/accesorios" element={<UsuarioCatalogoPage vista="accesorios" />} />
         <Route path="/usuario/juguetes" element={<UsuarioCatalogoPage vista="juguetes" />} />
         <Route path="/usuario/salud" element={<UsuarioCatalogoPage vista="salud" />} />
         <Route path="/usuario/pedidos" element={<UsuarioCatalogoPage vista="pedidos" />} />
+        <Route path="/usuario/perfil" element={<UsuarioCatalogoPage vista="perfil" />} />
+        <Route path="/usuario/mascotas" element={<UsuarioCatalogoPage vista="mascotas" />} />
 
         {/* Redirección del dashboard antiguo */}
         <Route path="/dashboard/*" element={<Navigate to="/admin" replace />} />

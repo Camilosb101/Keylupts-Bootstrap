@@ -3,6 +3,21 @@ import '../../pages/empleado.css';
 import '../../pages/usuario.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import {
+  MASCOTAS_DISPONIBLES,
+  PRODUCTOS_KEYLUPETS,
+  CATEGORIAS_PRODUCTOS,
+} from '../../data/productosData';
+
+// Tipos de producto para el menú (todas las categorías menos 'Todo')
+const TIPOS_PRODUCTO = CATEGORIAS_PRODUCTOS.filter((c) => c !== 'Todo');
+
+// Devuelve los productos de una mascota y un tipo concretos (para el submenú de items)
+function productosDe(mascotaClave, tipo) {
+  return PRODUCTOS_KEYLUPETS.filter(
+    (p) => p.mascotas && p.mascotas.includes(mascotaClave) && p.categoria === tipo
+  );
+}
 
 // Clave de almacenamiento para los datos extra del perfil del cliente
 const STORAGE_PERFIL = 'keylupets_perfil';
@@ -119,6 +134,89 @@ function SidebarUsuario({ activa = 'catalogo' }) {
         </div>
       </header>
 
+      {/* Segunda barra de navegación (blanca) debajo del banner negro */}
+      <nav className="barra-navegacion-usuario">
+        {/* Menú anidado propio de 3 niveles: Mascotas > Tipo de producto > Items */}
+        <div className="menu-mascotas">
+          <button type="button" className="enlace-navbar">
+            <i className="bi bi-grid me-1" aria-hidden="true"></i>
+            Mascotas
+            <i className="bi bi-caret-down-fill ms-1 small" aria-hidden="true"></i>
+          </button>
+
+          {/* Nivel 1: lista de mascotas */}
+          <ul className="submenu submenu-nivel1">
+            {/* Opción para ver todo el catálogo sin filtrar por mascota */}
+            <li>
+              <Link className="submenu-item" to="/usuario">
+                <i className="bi bi-grid-1x2 me-2"></i>
+                Catálogo completo
+              </Link>
+            </li>
+
+            {MASCOTAS_DISPONIBLES.map((mascota) => (
+              <li key={mascota.clave} className="submenu-con-hijos">
+                {/* Al hacer clic en la mascota va a su catálogo; al pasar el mouse abre tipos */}
+                <Link
+                  className="submenu-item"
+                  to={`/usuario/mascota/${mascota.clave}`}
+                >
+                  <span className="d-flex align-items-center">
+                    <img
+                      src={mascota.imagen}
+                      alt={mascota.nombre}
+                      className="icono-mascota"
+                    />
+                    {mascota.nombre}
+                  </span>
+                  <i className="bi bi-caret-right-fill small" aria-hidden="true"></i>
+                </Link>
+
+                {/* Nivel 2: tipos de producto para esa mascota */}
+                <ul className="submenu submenu-nivel2">
+                  {TIPOS_PRODUCTO.map((tipo) => {
+                    const items = productosDe(mascota.clave, tipo);
+                    return (
+                      <li key={tipo} className="submenu-con-hijos">
+                        <Link
+                          className="submenu-item"
+                          to={`/usuario/mascota/${mascota.clave}`}
+                        >
+                          <span>{tipo}</span>
+                          <i
+                            className="bi bi-caret-right-fill small"
+                            aria-hidden="true"
+                          ></i>
+                        </Link>
+
+                        {/* Nivel 3: items concretos de esa mascota y tipo */}
+                        <ul className="submenu submenu-nivel3">
+                          {items.length === 0 ? (
+                            <li className="submenu-vacio">Sin productos</li>
+                          ) : (
+                            items.map((prod) => (
+                              <li key={prod.id}>
+                                <Link
+                                  className="submenu-item"
+                                  to={`/usuario/mascota/${mascota.clave}`}
+                                >
+                                  {prod.nombre}
+                                </Link>
+                              </li>
+                            ))
+                          )}
+                        </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+      </nav>
+
       {/* Menú lateral desplegable desde la derecha al oprimir Perfil */}
       {perfilAbierto && (
         <>
@@ -154,57 +252,6 @@ function SidebarUsuario({ activa = 'catalogo' }) {
 
             <nav className="p-3 d-flex flex-column gap-2 flex-grow-1 overflow-auto">
               <small className="text-uppercase text-white-50 px-3 pt-2 fw-bold">
-                Explorar tienda
-              </small>
-
-              <Link
-                to="/usuario"
-                onClick={cerrarMenu}
-                className={`opcion-navegacion ${activa === 'catalogo' ? 'activa' : ''}`}
-              >
-                <i className="bi bi-grid-1x2" aria-hidden="true"></i>
-                <span>Catálogo completo</span>
-              </Link>
-
-              <Link
-                to="/usuario/comida"
-                onClick={cerrarMenu}
-                className={`opcion-navegacion ${activa === 'comida' ? 'activa' : ''}`}
-              >
-                <i className="bi bi-cup-hot" aria-hidden="true"></i>
-                <span>Comida</span>
-              </Link>
-
-              <Link
-                to="/usuario/accesorios"
-                onClick={cerrarMenu}
-                className={`opcion-navegacion ${activa === 'accesorios' ? 'activa' : ''}`}
-              >
-                <i className="bi bi-tag" aria-hidden="true"></i>
-                <span>Accesorios</span>
-              </Link>
-
-              <Link
-                to="/usuario/juguetes"
-                onClick={cerrarMenu}
-                className={`opcion-navegacion ${activa === 'juguetes' ? 'activa' : ''}`}
-              >
-                <i className="bi bi-dribbble" aria-hidden="true"></i>
-                <span>Juguetes</span>
-              </Link>
-
-              <Link
-                to="/usuario/salud"
-                onClick={cerrarMenu}
-                className={`opcion-navegacion ${activa === 'salud' ? 'activa' : ''}`}
-              >
-                <i className="bi bi-heart-pulse" aria-hidden="true"></i>
-                <span>Salud</span>
-              </Link>
-
-              <hr className="border-secondary my-2" />
-
-              <small className="text-uppercase text-white-50 px-3 fw-bold">
                 Mi cuenta
               </small>
 
@@ -236,6 +283,49 @@ function SidebarUsuario({ activa = 'catalogo' }) {
                 <i className="bi bi-gear" aria-hidden="true"></i>
                 <span>Configuración</span>
               </button>
+
+              <hr className="border-secondary my-2" />
+
+              {/* Sección Información: botones que antes estaban en la barra superior */}
+              <small className="text-uppercase text-white-50 px-3 fw-bold">
+                Información
+              </small>
+
+              <button
+                type="button"
+                onClick={() => abrirModal('nosotros')}
+                className="opcion-navegacion"
+              >
+                <i className="bi bi-info-circle" aria-hidden="true"></i>
+                <span>Sobre nosotros</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => abrirModal('garantias')}
+                className="opcion-navegacion"
+              >
+                <i className="bi bi-shield-check" aria-hidden="true"></i>
+                <span>Garantías</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => abrirModal('envios')}
+                className="opcion-navegacion"
+              >
+                <i className="bi bi-truck" aria-hidden="true"></i>
+                <span>Envíos</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => abrirModal('contacto')}
+                className="opcion-navegacion"
+              >
+                <i className="bi bi-telephone" aria-hidden="true"></i>
+                <span>Contacto</span>
+              </button>
             </nav>
 
             <div className="p-3 border-top border-secondary">
@@ -258,11 +348,19 @@ function SidebarUsuario({ activa = 'catalogo' }) {
           <div className="usuario-backdrop" onClick={() => setModalActivo(null)}></div>
           <div className="usuario-modal-wrap" role="dialog" aria-modal="true">
             <div className="usuario-modal-card p-4">
-              {/* Encabezado del modal con botón de cerrar */}
+              {/* Encabezado del modal con título según la sección y botón de cerrar */}
               <div className="d-flex justify-content-between align-items-start mb-3">
                 <div>
-                  <p className="eyebrow mb-0">Mi cuenta</p>
-                  <h2 className="h5 fw-bold mb-0">Configuración</h2>
+                  <p className="eyebrow mb-0">
+                    {modalActivo === 'config' ? 'Mi cuenta' : 'Información'}
+                  </p>
+                  <h2 className="h5 fw-bold mb-0">
+                    {modalActivo === 'config' && 'Configuración'}
+                    {modalActivo === 'nosotros' && 'Sobre nosotros'}
+                    {modalActivo === 'garantias' && 'Garantías de compra'}
+                    {modalActivo === 'envios' && 'Envíos'}
+                    {modalActivo === 'contacto' && 'Contacto'}
+                  </h2>
                 </div>
                 <button
                   type="button"
@@ -272,7 +370,87 @@ function SidebarUsuario({ activa = 'catalogo' }) {
                 ></button>
               </div>
 
-              {/* Formulario editable con todos los datos del cliente */}
+              {/* Sección Sobre nosotros */}
+              {modalActivo === 'nosotros' && (
+                <div className="text-muted">
+                  <p>
+                    En <strong>KeyluPets</strong> somos una tienda dedicada al cuidado y
+                    bienestar de perros y gatos. Ofrecemos alimento, accesorios, juguetes
+                    y productos de salud seleccionados para consentir a tu mascota.
+                  </p>
+                  <p className="mb-0">
+                    Nuestro compromiso es brindar productos de calidad, buena atención y
+                    precios justos para toda la familia peluda.
+                  </p>
+                </div>
+              )}
+
+              {/* Sección Garantías de compra */}
+              {modalActivo === 'garantias' && (
+                <div className="text-muted">
+                  <p>Tu compra en KeyluPets está respaldada por nuestras garantías:</p>
+                  <ul className="mb-0">
+                    <li>Productos originales y en buen estado.</li>
+                    <li>Cambios dentro de los primeros 5 días por defectos de fábrica.</li>
+                    <li>Devolución del dinero si el producto llega dañado.</li>
+                    <li>Atención a reclamos a través de nuestros canales de contacto.</li>
+                  </ul>
+                </div>
+              )}
+
+              {/* Sección Envíos */}
+              {modalActivo === 'envios' && (
+                <div className="text-muted">
+                  <p>Conoce cómo manejamos los envíos de tus pedidos:</p>
+                  <ul className="mb-0">
+                    <li>Envíos a domicilio en la ciudad en 1 a 3 días hábiles.</li>
+                    <li>Opción de recoger en tienda sin costo adicional.</li>
+                    <li>Seguimiento del pedido desde la sección "Mis pedidos".</li>
+                    <li>Envío gratis en compras superiores a $80.000.</li>
+                  </ul>
+                </div>
+              )}
+
+              {/* Sección Contacto */}
+              {modalActivo === 'contacto' && (
+                <div className="text-muted">
+                  <p>Estamos para ayudarte. Puedes comunicarte con nosotros:</p>
+                  <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
+                    <li>
+                      <i className="bi bi-telephone me-2"></i>
+                      (601) 555 1234
+                    </li>
+                    <li>
+                      <i className="bi bi-envelope me-2"></i>
+                      contacto@keylupets.com
+                    </li>
+                    <li>
+                      <i className="bi bi-geo-alt me-2"></i>
+                      Calle 123 # 45 - 67, Soacha
+                    </li>
+                    <li>
+                      <i className="bi bi-clock me-2"></i>
+                      Lunes a sábado, 8:00 a. m. - 7:00 p. m.
+                    </li>
+                  </ul>
+                </div>
+              )}
+
+              {/* Botón para cerrar las secciones informativas */}
+              {modalActivo !== 'config' && (
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    className="btn btn-dark w-100"
+                    onClick={() => setModalActivo(null)}
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              )}
+
+              {/* Formulario editable con todos los datos del cliente (solo en Configuración) */}
+              {modalActivo === 'config' && (
               <form onSubmit={guardarPerfil}>
                 {/* Foto de perfil con opción de cambiarla */}
                 <div className="text-center mb-3">
@@ -382,6 +560,7 @@ function SidebarUsuario({ activa = 'catalogo' }) {
                   </button>
                 </div>
               </form>
+              )}
             </div>
           </div>
         </>

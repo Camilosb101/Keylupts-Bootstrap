@@ -3,6 +3,27 @@
 
 export const CATEGORIAS_PRODUCTOS = ['Todo', 'Comida', 'Accesorios', 'Juguetes', 'Salud'];
 
+// Iconos propios de cada mascota (importados para que Vite los procese)
+import iconoPerro from '../assets/Iconos_Usuario/perro.png';
+import iconoGato from '../assets/Iconos_Usuario/gato.png';
+import iconoPez from '../assets/Iconos_Usuario/pez.png';
+import iconoTortuga from '../assets/Iconos_Usuario/tortuga.png';
+import iconoRata from '../assets/Iconos_Usuario/rata.png';
+import iconoGorrion from '../assets/Iconos_Usuario/gorrion.png';
+import iconoConejo from '../assets/Iconos_Usuario/conejo.png';
+
+// Lista de tipos de mascota disponibles para filtrar el catálogo.
+// Cada objeto tiene la clave (para la URL), el nombre visible y su imagen de icono.
+export const MASCOTAS_DISPONIBLES = [
+  { clave: 'perro', nombre: 'Perro', imagen: iconoPerro },
+  { clave: 'gato', nombre: 'Gato', imagen: iconoGato },
+  { clave: 'peces', nombre: 'Peces', imagen: iconoPez },
+  { clave: 'tortugas', nombre: 'Tortugas', imagen: iconoTortuga },
+  { clave: 'roedores', nombre: 'Roedores', imagen: iconoRata },
+  { clave: 'aves', nombre: 'Aves', imagen: iconoGorrion },
+  { clave: 'conejos', nombre: 'Conejos', imagen: iconoConejo },
+];
+
 export const PRODUCTOS_KEYLUPETS = [
   // ==================== PRODUCTOS BASE DEL EQUIPO (PROD-01 a PROD-06) ====================
   {
@@ -14,6 +35,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 24,
     imagen: '/img/productos/alimento-gato.jpg',
     estado: 'aprobado',
+    mascotas: ['gato'],
   },
   {
     id: 'PROD-02',
@@ -24,6 +46,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 15,
     imagen: '/img/productos/alimento-perro.jpg',
     estado: 'aprobado',
+    mascotas: ['perro'],
   },
   {
     id: 'PROD-03',
@@ -34,6 +57,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 8,
     imagen: '/img/productos/Collar para gato.jpg',
     estado: 'aprobado',
+    mascotas: ['gato'],
   },
   {
     id: 'PROD-04',
@@ -44,6 +68,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 30,
     imagen: '/img/productos/Pelota interactiva.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato'],
   },
   {
     id: 'PROD-05',
@@ -54,6 +79,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 5,
     imagen: '/img/productos/Vitamina para mascota.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato', 'roedores', 'aves', 'conejos'],
   },
   {
     id: 'PROD-06',
@@ -64,6 +90,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 11,
     imagen: '/img/productos/Cama para perro.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato'],
   },
 
   // ==================== COMIDA (4 nuevos -> 6 en total) ====================
@@ -76,6 +103,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 20,
     imagen: '/img/productos/comida-gato.jpg',
     estado: 'aprobado',
+    mascotas: ['gato'],
   },
   {
     id: 'PROD-08',
@@ -86,6 +114,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 18,
     imagen: '/img/productos/snacks-perro.jpeg',
     estado: 'aprobado',
+    mascotas: ['perro'],
   },
   {
     id: 'PROD-09',
@@ -96,6 +125,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 12,
     imagen: '/img/productos/Alimento para cachorro.jpg',
     estado: 'aprobado',
+    mascotas: ['perro'],
   },
   {
     id: 'PROD-10',
@@ -106,6 +136,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 21,
     imagen: '/img/productos/Galletas dentales para perro.jpg',
     estado: 'aprobado',
+    mascotas: ['perro'],
   },
 
   // ==================== ACCESORIOS (4 nuevos -> 6 en total) ====================
@@ -118,6 +149,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 14,
     imagen: '/img/productos/Correa retráctil 5m.jpg',
     estado: 'aprobado',
+    mascotas: ['perro'],
   },
   {
     id: 'PROD-12',
@@ -128,6 +160,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 19,
     imagen: '/img/productos/Comedero doble antideslizante.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato', 'conejos'],
   },
   {
     id: 'PROD-13',
@@ -138,6 +171,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 10,
     imagen: '/img/productos/Arnés acolchado reflectivo.jpg',
     estado: 'aprobado',
+    mascotas: ['perro'],
   },
   {
     id: 'PROD-14',
@@ -148,6 +182,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 6,
     imagen: '/img/productos/Guacal transportador mediano.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato', 'conejos'],
   },
 
   // ==================== JUGUETES (5 nuevos -> 6 en total) ====================
@@ -160,6 +195,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 22,
     imagen: '/img/productos/Ratón con catnip para gato.jpg',
     estado: 'aprobado',
+    mascotas: ['gato'],
   },
   {
     id: 'PROD-16',
@@ -170,6 +206,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 16,
     imagen: '/img/productos/Cuerda mordedora resistente.jpg',
     estado: 'aprobado',
+    mascotas: ['perro'],
   },
   {
     id: 'PROD-17',
@@ -180,6 +217,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 9,
     imagen: '/img/productos/Rascador compacto para gato.jpg',
     estado: 'aprobado',
+    mascotas: ['gato'],
   },
   {
     id: 'PROD-18',
@@ -190,6 +228,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 15,
     imagen: '/img/productos/Hueso de caucho dispensador.jpg',
     estado: 'aprobado',
+    mascotas: ['perro'],
   },
   {
     id: 'PROD-19',
@@ -200,6 +239,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 25,
     imagen: '/img/productos/Varita con plumas para gato.jpg',
     estado: 'aprobado',
+    mascotas: ['gato'],
   },
 
   // ==================== SALUD (5 nuevos -> 6 en total) ====================
@@ -212,6 +252,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 13,
     imagen: '/img/productos/Shampoo hipoalergénico.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato', 'conejos'],
   },
   {
     id: 'PROD-21',
@@ -222,6 +263,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 10,
     imagen: '/img/productos/Antipulgas en pipeta.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato'],
   },
   {
     id: 'PROD-22',
@@ -232,6 +274,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 17,
     imagen: '/img/productos/Kit dental enzimático.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato'],
   },
   {
     id: 'PROD-23',
@@ -242,6 +285,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 8,
     imagen: '/img/productos/Aceite de salmón Omega 3.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato'],
   },
   {
     id: 'PROD-24',
@@ -252,6 +296,7 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 14,
     imagen: '/img/productos/Limpiador ótico suave.jpg',
     estado: 'aprobado',
+    mascotas: ['perro', 'gato', 'conejos'],
   },
 ];
 

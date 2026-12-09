@@ -48,6 +48,7 @@ export default function App() {
         <Route path="/usuario/juguetes" element={<UsuarioCatalogoPage vista="juguetes" />} />
         <Route path="/usuario/salud" element={<UsuarioCatalogoPage vista="salud" />} />
         <Route path="/usuario/pedidos" element={<UsuarioCatalogoPage vista="pedidos" />} />
+        <Route path="/usuario/mascota/:mascota" element={<UsuarioCatalogoPage vista="mascota" />} />
         <Route path="/usuario/mascotas" element={<MisMascotasPage />} />
 
         {/* Redirección del dashboard antiguo */}

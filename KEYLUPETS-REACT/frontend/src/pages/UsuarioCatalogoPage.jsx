@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import SidebarUsuario from '../components/common/SidebarUsuario';
 import CarritoPanel from '../components/usuario/CarritoPanel';
 import {
   CATEGORIAS_PRODUCTOS,
   PRODUCTOS_KEYLUPETS,
+  MASCOTAS_DISPONIBLES,
   formatearPrecio,
 } from '../data/productosData';
 import './empleado.css';
@@ -54,6 +55,14 @@ const CONFIG_VISTAS = {
       'Consulta el historial y el detalle de las compras realizadas en KeyluPets.',
     categoriaFija: null,
   },
+  // Vista por tipo de mascota: el título se arma con el nombre de la mascota
+  mascota: {
+    eyebrow: 'Productos por mascota',
+    titulo: 'Todo para tu mascota',
+    descripcion:
+      'Filtra dentro de esta mascota por comida, accesorios, juguetes o salud.',
+    categoriaFija: null,
+  },
 };
 
 function leerStorage(clave) {
@@ -67,6 +76,11 @@ function leerStorage(clave) {
 
 function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   const config = CONFIG_VISTAS[vista] || CONFIG_VISTAS.catalogo;
+
+  // Lee el tipo de mascota desde la URL (solo aplica en la vista 'mascota')
+  const { mascota } = useParams();
+  // Busca los datos de la mascota (nombre e icono) para mostrarlos en el banner
+  const infoMascota = MASCOTAS_DISPONIBLES.find((m) => m.clave === mascota);
 
   // Usuario logueado para registrar su nombre y correo en el pedido del empleado/admin
   const { usuario } = useAuth();
@@ -98,14 +112,14 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
     localStorage.setItem('keylupets_pedidos', JSON.stringify(pedidos));
   }, [pedidos]);
 
-  // Reinicia filtros cuando el cliente cambia de vista
+  // Reinicia filtros cuando el cliente cambia de vista o de mascota
   useEffect(() => {
     setBusqueda('');
     setCategoriaActiva('Todo');
     setRangoPrecio('todos');
     setOrden('destacados');
     setProductoDetalle(null);
-  }, [vista]);
+  }, [vista, mascota]);
 
   const cantidadTotalCarrito = carrito.reduce((acum, item) => acum + item.cantidad, 0);
 
@@ -234,6 +248,12 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
 
   // Filtrado y ordenamiento de productos
   const productosFiltrados = PRODUCTOS_KEYLUPETS.filter((item) => {
+    // Si estamos en la vista por mascota, solo deja pasar los productos de esa mascota
+    const coincideMascota =
+      vista !== 'mascota' ||
+      (item.mascotas && item.mascotas.includes(mascota));
+    if (!coincideMascota) return false;
+
     const categoriaObjetivo = config.categoriaFija || categoriaActiva;
     const coincideCategoria =
       categoriaObjetivo === 'Todo' || item.categoria === categoriaObjetivo;
@@ -271,10 +291,24 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
 
       <div className="panel-layout panel-layout-usuario">
         <main className="contenido-panel contenido-panel-usuario">
-          {/* Banner superior del catálogo */}
+          {/* Banner superior del catálogo. En vista mascota muestra el nombre e icono de la mascota */}
           <section className="skin-banner mb-4">
             <p className="eyebrow-claro">{config.eyebrow}</p>
-            <h1 className="h2 fw-bold mb-1">{config.titulo}</h1>
+            <h1 className="h2 fw-bold mb-1 d-flex align-items-center">
+              {vista === 'mascota' && infoMascota ? (
+                <>
+                  <img
+                    src={infoMascota.imagen}
+                    alt={infoMascota.nombre}
+                    style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                    className="me-2"
+                  />
+                  Todo para tu {infoMascota.nombre.toLowerCase()}
+                </>
+              ) : (
+                config.titulo
+              )}
+            </h1>
             <p className="mb-0 text-white-50">{config.descripcion}</p>
           </section>
 

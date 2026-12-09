@@ -188,6 +188,11 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
     const aSumar = Math.min(cantidad, disponible);
     if (aSumar <= 0) return;
 
+    // Precio que realmente se cobra: usa la oferta solo si es válida (>0 y menor al normal)
+    const hayOferta =
+      producto.precioOferta > 0 && producto.precioOferta < producto.precio;
+    const precioCobrado = hayOferta ? producto.precioOferta : producto.precio;
+
     setCarrito((prev) => {
       const existente = prev.find((item) => item.id === producto.id);
       if (existente) {
@@ -197,7 +202,8 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
             : item
         );
       }
-      return [...prev, { ...producto, cantidad: aSumar }];
+      // Guardamos el precio efectivo en el item para que el carrito y el pago cobren la oferta
+      return [...prev, { ...producto, precio: precioCobrado, cantidad: aSumar }];
     });
 
     // Reinicia el selector de la tarjeta a 1 para la próxima selección
@@ -581,6 +587,11 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                     const disponible = obtenerDisponibleParaAgregar(producto);
                     const cantidadElegida = obtenerCantidadCard(producto);
                     const sinDisponibilidad = disponible <= 0;
+                    // Diferenciamos "sin stock real" (Agotado) de "ya tengo todo en el carrito" (Límite alcanzado)
+                    const agotado = producto.stock <= 0;
+                    // Oferta válida (>0 y menor al precio normal) para mostrar precio tachado
+                    const tieneOferta =
+                      producto.precioOferta > 0 && producto.precioOferta < producto.precio;
 
                     return (
                       <div className="col" key={producto.id}>
@@ -621,9 +632,9 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                             </div>
 
                             <div className="pt-3 border-top">
-                              {/* Precio destacado */}
+                              {/* Precio destacado (muestra oferta solo si es válida) */}
                               <div className="mb-3">
-                                {producto.precioOferta > 0 ? (
+                                {tieneOferta ? (
                                   <span className="fw-bold fs-4">
                                     <span className="text-decoration-line-through text-muted fs-6 me-2">
                                       {formatearPrecio(producto.precio)}
@@ -685,7 +696,9 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                                     } me-1`}
                                     aria-hidden="true"
                                   ></i>
-                                  {sinDisponibilidad
+                                  {agotado
+                                    ? 'Agotado'
+                                    : sinDisponibilidad
                                     ? 'Límite alcanzado'
                                     : recienAgregado
                                     ? 'Agregado'
@@ -754,6 +767,12 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                         ? 0
                         : Math.min(cantidadModal, disponibleModal);
                     const hayStock = disponibleModal > 0;
+                    // Agotado real (stock 0) vs. límite por lo que ya está en el carrito
+                    const agotadoModal = productoDetalle.stock <= 0;
+                    // Oferta válida para mostrar y cobrar el precio rebajado
+                    const ofertaModal =
+                      productoDetalle.precioOferta > 0 &&
+                      productoDetalle.precioOferta < productoDetalle.precio;
 
                     return (
                       <>
@@ -785,9 +804,21 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                           </ul>
                         )}
 
-                        {/* Precio destacado */}
+                        {/* Precio destacado (muestra oferta tachando el original si aplica) */}
                         <div className="fw-bold mb-4" style={{ fontSize: '2rem' }}>
-                          {formatearPrecio(productoDetalle.precio)}
+                          {ofertaModal ? (
+                            <>
+                              <span
+                                className="text-decoration-line-through text-muted me-2"
+                                style={{ fontSize: '1.2rem' }}
+                              >
+                                {formatearPrecio(productoDetalle.precio)}
+                              </span>
+                              {formatearPrecio(productoDetalle.precioOferta)}
+                            </>
+                          ) : (
+                            formatearPrecio(productoDetalle.precio)
+                          )}
                         </div>
 
                         {/* Selector de cantidad + botón amplio de agregar */}
@@ -830,7 +861,11 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                             }}
                           >
                             <i className="bi bi-cart-plus me-2"></i>
-                            {hayStock ? 'Agregar al carrito' : 'Límite alcanzado'}
+                            {agotadoModal
+                              ? 'Agotado'
+                              : hayStock
+                              ? 'Agregar al carrito'
+                              : 'Límite alcanzado'}
                           </button>
                         </div>
                       </>

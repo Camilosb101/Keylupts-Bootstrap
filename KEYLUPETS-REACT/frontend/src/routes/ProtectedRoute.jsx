@@ -2,18 +2,29 @@
 // ProtectedRoute.jsx — Guardián de rutas privadas
 // ------------------------------------------------------------
 // Este componente protege las pantallas que solo deben ver usuarios
-// que iniciaron sesión. Se usa en App.jsx envolviendo las rutas privadas.
+// que iniciaron sesión, y opcionalmente las que son exclusivas de un rol.
+// Se usa en App.jsx envolviendo las rutas privadas.
 //
 // Cómo funciona:
 //   - Pregunta al AuthContext si hay un usuario logueado (useAuth).
 //   - Si todavía está "cargando" (leyendo localStorage), muestra un spinner.
 //   - Si NO hay usuario, redirige al login con <Navigate>.
-//   - Si SÍ hay usuario, pinta <Outlet /> (la ruta hija que pedía entrar).
+//   - Si se pasa "rolesPermitidos" y el rol del usuario no está incluido,
+//     lo manda a SU panel (según su rol), evitando que entre por URL a una
+//     sección de otro rol (ej: un cliente escribiendo /admin).
+//   - Si todo está bien, pinta <Outlet /> (la ruta hija que pedía entrar).
 // ============================================================
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export default function ProtectedRoute() {
+// Panel de inicio que le corresponde a cada rol
+const INICIO_POR_ROL = {
+  admin: '/admin',
+  empleado: '/empleado',
+  usuario: '/usuario',
+};
+
+export default function ProtectedRoute({ rolesPermitidos = null }) {
   // Traemos el usuario actual y si el contexto aún está cargando
   const { usuario, cargando } = useAuth();
   const estaAutenticado = Boolean(usuario);
@@ -34,6 +45,12 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  // Con sesión -> dejamos pasar a la ruta protegida
+  // Con sesión pero rol no autorizado para esta zona -> a su propio panel
+  if (rolesPermitidos && !rolesPermitidos.includes(usuario.rol)) {
+    const destino = INICIO_POR_ROL[usuario.rol] || '/';
+    return <Navigate to={destino} replace />;
+  }
+
+  // Todo correcto -> dejamos pasar a la ruta protegida
   return <Outlet />;
 }

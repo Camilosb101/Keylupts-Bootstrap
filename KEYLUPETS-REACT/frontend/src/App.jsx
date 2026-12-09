@@ -47,15 +47,17 @@ export default function App() {
       <Route path="/registro" element={<Registro />} />
       <Route path="/recuperar" element={<RecuperarPassword />} />
 
-      <Route element={<ProtectedRoute />}>
-        {/* Rutas Empleado */}
+      {/* Zona Empleado: requiere sesión y rol empleado o admin */}
+      <Route element={<ProtectedRoute rolesPermitidos={['empleado', 'admin']} />}>
         <Route path="/empleado" element={<EmpleadoPanelPage />} />
         <Route path="/empleado/catalogo" element={<CatalogoEmpleadoPage />} />
         <Route path="/empleado/inventario" element={<InventarioEmpleadoPage />} />
         <Route path="/empleado/pedidos" element={<PedidosEmpleadoPage />} />
         <Route path="/empleado/proveedores" element={<ProveedoresEmpleadoPage />} />
+      </Route>
 
-        {/* Rutas Administrador */}
+      {/* Zona Administrador: requiere sesión y rol admin */}
+      <Route element={<ProtectedRoute rolesPermitidos={['admin']} />}>
         <Route path="/admin" element={<AdminPanelPage />} />
         <Route path="/admin/catalogo" element={<CatalogoAdminPage />} />
         <Route
@@ -93,7 +95,10 @@ export default function App() {
           }
         />
 
-        {/* Rutas Usuario / Cliente - NUEVO (2) */}
+      </Route>
+
+      {/* Zona Usuario / Cliente: requiere sesión y rol usuario */}
+      <Route element={<ProtectedRoute rolesPermitidos={['usuario']} />}>
         <Route path="/usuario" element={<UsuarioCatalogoPage vista="catalogo" />} />
         <Route path="/usuario/comida" element={<UsuarioCatalogoPage vista="comida" />} />
         <Route path="/usuario/accesorios" element={<UsuarioCatalogoPage vista="accesorios" />} />
@@ -102,8 +107,10 @@ export default function App() {
         <Route path="/usuario/pedidos" element={<UsuarioCatalogoPage vista="pedidos" />} />
         <Route path="/usuario/mascota/:mascota" element={<UsuarioCatalogoPage vista="mascota" />} />
         <Route path="/usuario/mascotas" element={<MisMascotasPage />} />
+      </Route>
 
-        {/* Redirección del dashboard antiguo */}
+      {/* Redirección del dashboard antiguo (cualquier sesión activa) */}
+      <Route element={<ProtectedRoute />}>
         <Route path="/dashboard/*" element={<Navigate to="/admin" replace />} />
       </Route>
 

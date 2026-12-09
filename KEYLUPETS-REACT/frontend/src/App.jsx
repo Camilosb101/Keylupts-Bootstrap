@@ -1,5 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
+import Registro from './pages/Registro';
+import RecuperarPassword from './pages/RecuperarPassword';
 import Home from './pages/Home';
 import ProtectedRoute from './routes/ProtectedRoute';
 import EmpleadoPanelPage from './pages/EmpleadoPanelPage';
@@ -19,6 +21,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/registro" element={<Registro />} />
+      <Route path="/recuperar" element={<RecuperarPassword />} />
 
       <Route element={<ProtectedRoute />}>
         {/* Rutas Empleado */}

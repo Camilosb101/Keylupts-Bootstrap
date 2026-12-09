@@ -1,3 +1,18 @@
+// ============================================================
+// AdminPanelPage.jsx — Tablero principal del administrador
+// ------------------------------------------------------------
+// Pantalla de inicio del admin: muestra los indicadores (KPIs) del
+// negocio calculados en vivo a partir de los datos reales.
+//
+// Lee de localStorage (solo lectura, con leer()):
+//   - productos (obtenerProductos): total, alertas de stock, categorías.
+//   - pedidos (obtenerPedidos): ventas del día, totales, pendientes.
+//   - "keylupets_pin_admin": PIN para desbloquear acciones (ModalPin).
+//
+// Los banners de KPI son clicables y navegan (useNavigate) a la
+// sección correspondiente (inventario, pedidos, etc.). No escribe
+// datos: es un resumen de consulta.
+// ============================================================
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SidebarAdmin from '../../components/common/SidebarAdmin';

@@ -1,3 +1,21 @@
+// ============================================================
+// ProveedoresEmpleadoPage.jsx — Proveedores e ingresos de mercancía
+// ------------------------------------------------------------
+// Pantalla donde el empleado gestiona proveedores y registra la
+// entrada de mercancía. Esos ingresos NO suman stock de inmediato:
+// quedan "pendientes" hasta que el admin los autorice.
+//
+// localStorage que usa:
+//   - "keylupets_proveedores_v1": lista de proveedores.
+//   - "keylupets_ingresos_prov_v1": ingresos de mercancía (pendientes
+//     y autorizados). El admin los aprueba en Autorizaciones.
+//   - productos (obtenerProductos/guardarProductos) cuando se crea un
+//     producto nuevo o se reabastece uno existente.
+//
+// Al autorizar un ingreso, ajustarStockPorNombre() suma al stock.
+// siguienteCodigo()/siguienteCodigoProducto() generan códigos
+// consecutivos (PROV-01, PROV-02...) de forma automática.
+// ============================================================
 import { useState } from 'react';
 import SidebarEmpleado from '../../components/common/SidebarEmpleado';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
@@ -82,6 +100,7 @@ const INGRESOS_INICIALES = [
     factura: 'FAC-1205',
     registradoPor: 'Empleado',
     estado: 'Autorizado',
+    fechaRevision: '5/12/2026, 9:30:00 a. m.',
   },
   {
     id: 'ING-02',
@@ -92,6 +111,7 @@ const INGRESOS_INICIALES = [
     factura: 'FAC-1203',
     registradoPor: 'Empleado',
     estado: 'Autorizado',
+    fechaRevision: '3/12/2026, 2:10:00 p. m.',
   },
   {
     id: 'ING-03',
@@ -100,6 +120,18 @@ const INGRESOS_INICIALES = [
     producto: 'Vitamina para mascota',
     cantidad: 12,
     factura: 'FAC-1201',
+    registradoPor: 'Empleado',
+    estado: 'Autorizado',
+    fechaRevision: '1/12/2026, 11:00:00 a. m.',
+  },
+  {
+    // Ingreso pendiente de ejemplo para que el admin lo autorice o rechace
+    id: 'ING-04',
+    fecha: '2026-12-09',
+    proveedor: 'NutriPet Distribuciones S.A.S.',
+    producto: 'Alimento para gato',
+    cantidad: 15,
+    factura: 'FAC-1209',
     registradoPor: 'Empleado',
     estado: 'Pendiente por autorizar',
   },

@@ -1,3 +1,17 @@
+// ============================================================
+// RecuperarPassword.jsx — Restablecer contraseña (pública)
+// ------------------------------------------------------------
+// Formulario simple para simular el cambio de contraseña.
+//
+// Estados (useState):
+//   - correo, nuevaContrasena, confirmarContrasena: campos del form.
+//   - error: mensaje si algo no coincide o falta.
+//   - exito: mensaje verde cuando el cambio se "guarda".
+//
+// Nota: al ser 100% frontend con datos simulados, aquí solo se
+// valida el formulario y se muestra el resultado; luego redirige
+// al login. No hay envío de correos reales ni backend.
+// ============================================================
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Login.css';

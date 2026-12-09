@@ -1,3 +1,10 @@
+// ============================================================
+// SidebarEmpleado.jsx — Menú lateral del empleado
+// ------------------------------------------------------------
+// Barra de navegación de las pantallas del empleado. La prop "activa"
+// indica qué sección está abierta para resaltarla. Usa <Link> para
+// navegar entre panel, catálogo, inventario, pedidos y proveedores.
+// ============================================================
 import "../../pages/compartido-usuario-empleado-admin/empleado.css";
 import { Link } from 'react-router-dom';
 

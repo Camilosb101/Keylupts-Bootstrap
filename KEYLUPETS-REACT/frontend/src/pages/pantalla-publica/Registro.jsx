@@ -1,3 +1,16 @@
+// ============================================================
+// Registro.jsx — Crear cuenta nueva (pública)
+// ------------------------------------------------------------
+// Formulario para que un visitante cree su cuenta de "usuario".
+//
+// Estados (useState):
+//   - nombre, correo, contrasena, confirmarContrasena: campos del form.
+//   - error: mensaje si faltan datos o las contraseñas no coinciden.
+//
+// Al registrarse, el rol se asigna solo con obtenerRolPorCorreo
+// (reutilizada de Login.jsx) según el dominio del correo. Luego
+// guarda la sesión con setUsuario (AuthContext) y entra al sistema.
+// ============================================================
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';

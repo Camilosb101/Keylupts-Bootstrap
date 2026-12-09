@@ -1,3 +1,17 @@
+// ============================================================
+// EmpleadoPanelPage.jsx — Panel de inicio del empleado
+// ------------------------------------------------------------
+// Primera pantalla al entrar como empleado. Es un "tablero" que
+// resume el estado del negocio y ofrece accesos rápidos.
+//
+// Datos que lee (solo lectura, desde localStorage vía helpers):
+//   - obtenerProductos(): para contar productos, alertas de stock
+//     (stock <= 3 crítico, 4-10 limitado) y pendientes de aprobar.
+//   - obtenerPedidos(): para contar los pedidos en estado "Pendiente".
+//
+// No escribe nada; solo muestra conteos y enlaces (<Link>) hacia
+// catálogo, inventario, pedidos y proveedores.
+// ============================================================
 import { Link } from 'react-router-dom';
 import SidebarEmpleado from '../../components/common/SidebarEmpleado';
 import { obtenerProductos, formatearPrecio } from '../../data/productosData';

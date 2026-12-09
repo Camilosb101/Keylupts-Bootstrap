@@ -1,3 +1,11 @@
+// ============================================================
+// Home.jsx — Pantalla pública de inicio (landing)
+// ------------------------------------------------------------
+// Es la primera pantalla que ve cualquier visitante (ruta "/").
+// No necesita sesión. Solo muestra la marca KeyluPets, una breve
+// presentación del sistema y un botón que lleva al login ("/login").
+// No maneja estados ni localStorage: es una página informativa.
+// ============================================================
 import { Link } from 'react-router-dom';
 import './home.css';
 

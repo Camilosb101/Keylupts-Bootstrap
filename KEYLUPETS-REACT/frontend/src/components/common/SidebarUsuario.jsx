@@ -1,3 +1,14 @@
+// ============================================================
+// SidebarUsuario.jsx — Menú lateral / drawer del cliente
+// ------------------------------------------------------------
+// Barra de navegación del rol "usuario" (la tienda). Ofrece acceso a
+// las categorías de productos, "Mis mascotas" y la información de la
+// tienda (sobre nosotros, garantías, envíos).
+//
+// Lee los productos con obtenerProductos() (misma fuente que los
+// demás roles) para armar el menú de categorías por tipo de mascota.
+// La prop controla qué sección aparece resaltada; navega con <Link>.
+// ============================================================
 import { useState } from 'react';
 import '../../pages/compartido-usuario-empleado-admin/empleado.css';
 import '../../pages/pantalla-usuario/usuario.css';
@@ -5,17 +16,22 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   MASCOTAS_DISPONIBLES,
-  PRODUCTOS_KEYLUPETS,
+  obtenerProductos,
   CATEGORIAS_PRODUCTOS,
 } from '../../data/productosData';
 
 // Tipos de producto para el menú (todas las categorías menos 'Todo')
 const TIPOS_PRODUCTO = CATEGORIAS_PRODUCTOS.filter((c) => c !== 'Todo');
 
-// Devuelve los productos de una mascota y un tipo concretos (para el submenú de items)
+// Devuelve los productos de una mascota y un tipo concretos (para el submenú de items).
+// Lee del estado central (refleja productos nuevos/editados por el admin) y solo visibles.
 function productosDe(mascotaClave, tipo) {
-  return PRODUCTOS_KEYLUPETS.filter(
-    (p) => p.mascotas && p.mascotas.includes(mascotaClave) && p.categoria === tipo
+  return obtenerProductos().filter(
+    (p) =>
+      p.visible !== false &&
+      p.mascotas &&
+      p.mascotas.includes(mascotaClave) &&
+      p.categoria === tipo
   );
 }
 

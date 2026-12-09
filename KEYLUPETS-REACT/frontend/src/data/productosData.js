@@ -1,6 +1,26 @@
 // Catálogo centralizado de 24 productos (6 por categoría) para KeyluPets.
-// Conserva PROD-01 a PROD-06 con los mismos datos base de CatalogoEmpleadoPage.
+// ============================================================================
+// productosData.js — FUENTE ÚNICA DE PRODUCTOS de KeyluPets
+// ----------------------------------------------------------------------------
+// Este archivo es el "corazón" de los datos. Define el catálogo base de 24
+// productos (PROD-01 a PROD-24) y las funciones para leer/guardar en
+// localStorage bajo la clave 'keylupets_productos_v1'.
+//
+// La MISMA clave la usan los 3 roles, por eso todo queda sincronizado:
+//   - Tienda del usuario   (UsuarioCatalogoPage)
+//   - Catálogo e inventario del empleado
+//   - Catálogo e inventario del administrador
+//
+// Funciones exportadas principales:
+//   obtenerProductos()        -> lee el catálogo (y lo siembra la 1ª vez)
+//   guardarProductos(lista)   -> guarda la lista completa
+//   siguienteCodigoProducto() -> calcula el próximo código PROD-XX
+//   ajustarStockPorId/Nombre  -> suma o resta unidades de stock
+//   formatearPrecio(n)        -> formatea a pesos colombianos ($18.500)
+//   CATEGORIAS / MASCOTAS_DISPONIBLES -> listas para los filtros
+// ============================================================================
 
+// Categorías de producto usadas en los filtros de toda la app
 export const CATEGORIAS_PRODUCTOS = ['Todo', 'Comida', 'Accesorios', 'Juguetes', 'Salud'];
 
 // Iconos propios de cada mascota (importados para que Vite los procese)

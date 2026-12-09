@@ -1,3 +1,19 @@
+// ============================================================
+// AutorizacionesAdminPage.jsx — Bandeja de solicitudes del admin
+// ------------------------------------------------------------
+// Aquí el admin aprueba o rechaza lo que el empleado deja pendiente:
+//   1. Ingresos de mercancía (suman stock al autorizarse).
+//   2. Solicitudes sobre pedidos (editar/eliminar) que pide el empleado.
+//
+// localStorage (compartido con el empleado):
+//   - "keylupets_ingresos_prov_v1" (STORAGE_INGRESOS): ingresos.
+//   - "keylupets_solicitudes_admin" (STORAGE_SOLICITUDES): peticiones.
+//   - "keylupets_pedidos_v1" (STORAGE_PEDIDOS): pedidos afectados.
+//
+// Muestra columna "Registrado por" e historial de lo ya procesado
+// (con fecha de revisión). Al autorizar un ingreso ajusta el stock
+// con ajustarStockPorId/PorNombre. Las acciones piden PIN (ModalPin).
+// ============================================================
 import { useState } from 'react';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
 import ModalPin from '../../components/common/ModalPin';
@@ -84,17 +100,23 @@ function AutorizacionesAdminPage() {
       ajustarStockPorNombre(ingreso.producto, Number(ingreso.cantidad));
     }
 
+    const ahora = new Date().toLocaleString('es-CO');
     guardarIngresos(
       ingresos.map((ing) =>
-        ing.id === ingreso.id ? { ...ing, estado: 'Autorizado' } : ing
+        ing.id === ingreso.id
+          ? { ...ing, estado: 'Autorizado', fechaRevision: ahora }
+          : ing
       )
     );
   };
 
   const rechazarIngreso = (ingreso) => {
+    const ahora = new Date().toLocaleString('es-CO');
     guardarIngresos(
       ingresos.map((ing) =>
-        ing.id === ingreso.id ? { ...ing, estado: 'Rechazado' } : ing
+        ing.id === ingreso.id
+          ? { ...ing, estado: 'Rechazado', fechaRevision: ahora }
+          : ing
       )
     );
   };
@@ -126,17 +148,23 @@ function AutorizacionesAdminPage() {
       localStorage.setItem(STORAGE_PEDIDOS, JSON.stringify(pedidosRestantes));
     }
 
+    const ahora = new Date().toLocaleString('es-CO');
     guardarSolicitudes(
       solicitudes.map((s) =>
-        s.id === solicitud.id ? { ...s, estado: 'Aprobada' } : s
+        s.id === solicitud.id
+          ? { ...s, estado: 'Aprobada', fechaRevision: ahora }
+          : s
       )
     );
   };
 
   const rechazarSolicitud = (solicitud) => {
+    const ahora = new Date().toLocaleString('es-CO');
     guardarSolicitudes(
       solicitudes.map((s) =>
-        s.id === solicitud.id ? { ...s, estado: 'Rechazada' } : s
+        s.id === solicitud.id
+          ? { ...s, estado: 'Rechazada', fechaRevision: ahora }
+          : s
       )
     );
   };
@@ -145,6 +173,37 @@ function AutorizacionesAdminPage() {
     (i) => i.estado === 'Pendiente por autorizar'
   );
   const solicitudesPendientes = solicitudes.filter((s) => s.estado === 'Pendiente');
+
+  // Historial: ingresos y solicitudes ya procesados (autorizados/rechazados/aprobadas)
+  const historial = [
+    ...ingresos
+      .filter((i) => i.estado !== 'Pendiente por autorizar')
+      .map((i) => ({
+        id: i.id,
+        tipo: 'Ingreso de mercancía',
+        detalle: `${i.producto} (${i.proveedor})`,
+        registradoPor: i.registradoPor || 'Empleado',
+        estado: i.estado,
+        fechaRevision: i.fechaRevision || i.fecha,
+      })),
+    ...solicitudes
+      .filter((s) => s.estado !== 'Pendiente')
+      .map((s) => ({
+        id: s.id,
+        tipo: `Solicitud (${s.tipo})`,
+        detalle: `Pedido ${s.pedidoId} · ${s.cliente}`,
+        registradoPor: s.registradoPor || 'Empleado',
+        estado: s.estado,
+        fechaRevision: s.fechaRevision || s.fecha,
+      })),
+  ];
+
+  // Devuelve el color del badge según el estado final
+  const badgeEstadoFinal = (estado) => {
+    if (estado === 'Autorizado' || estado === 'Aprobada') return 'bg-success';
+    if (estado === 'Rechazado' || estado === 'Rechazada') return 'bg-danger';
+    return 'bg-secondary';
+  };
 
   return (
     <>
@@ -193,6 +252,7 @@ function AutorizacionesAdminPage() {
                     <tr>
                       <th>ID</th>
                       <th>Fecha</th>
+                      <th>Registrado por</th>
                       <th>Proveedor</th>
                       <th>Factura</th>
                       <th>Tipo</th>
@@ -204,7 +264,7 @@ function AutorizacionesAdminPage() {
                   <tbody>
                     {ingresosPendientes.length === 0 ? (
                       <tr>
-                        <td colSpan="8" className="text-center py-4 text-muted">
+                        <td colSpan="9" className="text-center py-4 text-muted">
                           No hay ingresos pendientes por autorizar.
                         </td>
                       </tr>
@@ -213,6 +273,7 @@ function AutorizacionesAdminPage() {
                         <tr key={ing.id}>
                           <td className="fw-semibold">{ing.id}</td>
                           <td>{ing.fecha}</td>
+                          <td>{ing.registradoPor || 'Empleado'}</td>
                           <td>{ing.proveedor}</td>
                           <td>{ing.factura || '—'}</td>
                           <td>
@@ -267,6 +328,7 @@ function AutorizacionesAdminPage() {
                     <tr>
                       <th>ID</th>
                       <th>Tipo</th>
+                      <th>Registrado por</th>
                       <th>Pedido</th>
                       <th>Cliente</th>
                       <th>Fecha</th>
@@ -276,7 +338,7 @@ function AutorizacionesAdminPage() {
                   <tbody>
                     {solicitudesPendientes.length === 0 ? (
                       <tr>
-                        <td colSpan="6" className="text-center py-4 text-muted">
+                        <td colSpan="7" className="text-center py-4 text-muted">
                           No hay solicitudes pendientes.
                         </td>
                       </tr>
@@ -289,6 +351,7 @@ function AutorizacionesAdminPage() {
                               {sol.tipo}
                             </span>
                           </td>
+                          <td>{sol.registradoPor || 'Empleado'}</td>
                           <td>{sol.pedidoId}</td>
                           <td>{sol.cliente}</td>
                           <td className="small">{sol.fecha}</td>
@@ -327,6 +390,51 @@ function AutorizacionesAdminPage() {
               )}
             </div>
           )}
+
+          {/* ===== Historial de autorizaciones procesadas ===== */}
+          <section className="card border-0 shadow-sm rounded-4 p-4 mt-4">
+            <h2 className="h6 fw-bold mb-3">
+              <i className="bi bi-clock-history me-2"></i>
+              Historial de autorizaciones procesadas
+            </h2>
+
+            {historial.length === 0 ? (
+              <p className="text-muted small mb-0">
+                Aún no has autorizado ni rechazado solicitudes.
+              </p>
+            ) : (
+              <div className="table-responsive">
+                <table className="table table-sm align-middle mb-0">
+                  <thead className="table-light">
+                    <tr>
+                      <th>ID</th>
+                      <th>Tipo</th>
+                      <th>Detalle</th>
+                      <th>Registrado por</th>
+                      <th>Estado final</th>
+                      <th>Revisado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historial.map((h) => (
+                      <tr key={h.id}>
+                        <td className="fw-semibold">{h.id}</td>
+                        <td className="small">{h.tipo}</td>
+                        <td className="small">{h.detalle}</td>
+                        <td className="small">{h.registradoPor}</td>
+                        <td>
+                          <span className={`badge ${badgeEstadoFinal(h.estado)}`}>
+                            {h.estado}
+                          </span>
+                        </td>
+                        <td className="small text-muted">{h.fechaRevision}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </main>
       </div>
 

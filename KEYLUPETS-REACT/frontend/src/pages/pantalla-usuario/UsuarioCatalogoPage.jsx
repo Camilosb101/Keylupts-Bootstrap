@@ -1,3 +1,23 @@
+// ============================================================
+// UsuarioCatalogoPage.jsx — Tienda del cliente (catálogo + compra)
+// ------------------------------------------------------------
+// Pantalla principal del rol "usuario". Muestra la tienda, permite
+// filtrar por categoría y por tipo de mascota, ver el detalle de un
+// producto y agregarlo al carrito para comprar.
+//
+// Es la misma página reutilizada para varias rutas (catálogo general
+// y cada categoría); CONFIG_VISTAS define el título/categoría fija
+// según la URL (useParams).
+//
+// Estados importantes (useState): producto seleccionado, filtros de
+// categoría/mascota, y el carrito (gestionado dentro de CarritoPanel).
+//
+// Conexión con otros roles:
+//   - Lee productos con obtenerProductos() (misma fuente que empleado/admin).
+//   - Al comprar, ajustarStockPorId() descuenta stock y el pedido se
+//     guarda en localStorage ("keylupets_pedidos_v1"), de modo que el
+//     empleado lo ve en su pantalla de Pedidos en tiempo real.
+// ============================================================
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';

@@ -1,3 +1,19 @@
+// ============================================================
+// CatalogoEmpleadoPage.jsx — Catálogo visto por el empleado
+// ------------------------------------------------------------
+// Muestra todos los productos (con imágenes) tal como los ve el
+// empleado, resaltando el nivel de stock con cintas de color.
+//
+// Estados (useState):
+//   - productos: lista cargada una vez con obtenerProductos().
+//   - busqueda: texto para filtrar por nombre.
+//   - categoriaActiva: píldora de categoría seleccionada.
+//   - productoSeleccionado: producto abierto en el modal de detalle.
+//
+// La función obtenerBadgeStock() decide el color/etiqueta del stock:
+// agotado (0), últimas unidades (<=3), limitado (<=10) o disponible.
+// Es solo de consulta: el empleado no edita precios aquí.
+// ============================================================
 import { useState } from 'react';
 import SidebarEmpleado from '../../components/common/SidebarEmpleado';
 import {

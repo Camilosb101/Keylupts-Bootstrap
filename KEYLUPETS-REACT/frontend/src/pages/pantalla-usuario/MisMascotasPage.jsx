@@ -1,3 +1,18 @@
+// ============================================================
+// MisMascotasPage.jsx — Mascotas del cliente
+// ------------------------------------------------------------
+// Pantalla del rol "usuario" para registrar y ver sus mascotas.
+//
+// Estados (useState):
+//   - mascotas: lista mostrada en pantalla (se inicia leyendo localStorage).
+//   - nombre, especie, raza...: campos del formulario para agregar una.
+//
+// localStorage:
+//   - "keylupets_mascotas" (STORAGE_MASCOTAS): guarda la lista. Cada
+//     vez que se agrega o elimina una mascota se vuelve a guardar.
+//
+// Es personal del usuario: no se comparte con empleado ni admin.
+// ============================================================
 import { useEffect, useState } from 'react';
 import SidebarUsuario from '../../components/common/SidebarUsuario';
 import '../compartido-usuario-empleado-admin/empleado.css';

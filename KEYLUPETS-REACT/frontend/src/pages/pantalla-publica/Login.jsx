@@ -1,3 +1,24 @@
+// ============================================================
+// Login.jsx — Inicio de sesión (pública)
+// ------------------------------------------------------------
+// Pantalla donde el usuario escribe correo y contraseña.
+//
+// Estados que maneja (useState):
+//   - correo / contrasena: lo que el usuario va escribiendo.
+//   - error: mensaje rojo cuando los datos no son válidos.
+//
+// Cómo valida (sin backend, todo con datos simulados):
+//   1) Revisa el "equipo" creado por el admin en localStorage
+//      (clave "keylupets_equipo") y bloquea empleados inactivos.
+//   2) Si no está ahí, usa los USUARIOS_BASE de ejemplo.
+//   3) Como último recurso, deduce el rol por el dominio del correo
+//      (obtenerRolPorCorreo): @admin->admin, @empleado->empleado,
+//      cualquier otro -> usuario.
+//
+// Al autenticar guarda el usuario con setUsuario (AuthContext) y
+// navega al panel según el rol. La regla de dominio tambien la usa
+// la pantalla de Registro.
+// ============================================================
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -37,7 +58,30 @@ function Login() {
 
     const correoNormalizado = correo.trim().toLowerCase();
 
-    // Combinar usuarios base con los creados desde Crear Cuenta
+    // 1) Primero se valida contra el equipo creado por el administrador (keylupets_equipo)
+    const equipo = JSON.parse(localStorage.getItem('keylupets_equipo')) || [];
+    const miembro = equipo.find(
+      (u) => u.correo.toLowerCase() === correoNormalizado && u.contrasena === contrasena
+    );
+
+    if (miembro) {
+      // Si la cuenta está inactiva, no puede iniciar sesión
+      if (!miembro.activo) {
+        setError('Tu cuenta está inactiva. Contacta al administrador.');
+        return;
+      }
+      // El rol lo define el administrador (no el dominio del correo)
+      const rolEquipo = miembro.rol === 'Administrador' ? 'admin' : 'empleado';
+      const token = btoa(`${miembro.correo}:${rolEquipo}:${Date.now()}`);
+      const datos = { nombre: miembro.nombre, correo: miembro.correo, rol: rolEquipo };
+      localStorage.setItem('token', token);
+      localStorage.setItem('usuario', JSON.stringify(datos));
+      setUsuario(datos);
+      navigate(rolEquipo === 'admin' ? '/admin' : '/empleado', { replace: true });
+      return;
+    }
+
+    // 2) Si no está en el equipo, se usa el flujo original (usuarios base + registrados)
     const guardados = JSON.parse(localStorage.getItem('usuariosRegistrados')) || [];
     const todosLosUsuarios = [...USUARIOS_BASE, ...guardados];
 

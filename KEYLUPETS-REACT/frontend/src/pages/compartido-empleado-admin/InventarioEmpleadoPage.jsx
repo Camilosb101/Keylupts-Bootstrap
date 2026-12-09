@@ -1,3 +1,20 @@
+// ============================================================
+// InventarioEmpleadoPage.jsx — Inventario y autorización de ingresos
+// ------------------------------------------------------------
+// Pantalla compartida por empleado y admin (importa ambos sidebars
+// y pinta el que corresponda al rol). Lista los productos con su
+// stock y permite autorizar los ingresos de mercancía pendientes.
+//
+// localStorage:
+//   - productos (obtenerProductos/guardarProductos): el inventario.
+//   - "keylupets_ingresos_prov_v1" (STORAGE_INGRESOS): ingresos que
+//     registró el empleado en Proveedores y esperan autorización.
+//   - "keylupets_pin_admin" (STORAGE_PIN): PIN para autorizar (1234
+//     por defecto). Las acciones sensibles piden el PIN con ModalPin.
+//
+// Al autorizar un ingreso, ajustarStockPorNombre() suma las unidades
+// al producto correspondiente.
+// ============================================================
 import { useState } from 'react';
 import SidebarEmpleado from '../../components/common/SidebarEmpleado';
 import SidebarAdmin from '../../components/common/SidebarAdmin';

@@ -1,3 +1,20 @@
+// ============================================================
+// CarritoPanel.jsx — Carrito de compra y pasarela de pago simulada
+// ------------------------------------------------------------
+// Panel lateral que usa el cliente (UsuarioCatalogoPage) para revisar
+// su carrito, cambiar cantidades y pagar.
+//
+// Props que recibe del padre:
+//   - carrito: lista de productos agregados.
+//   - onCambiarCantidad / onEliminar: para editar el carrito.
+//   - onRegistrarPedido: avisa al padre que confirme la compra
+//     (el padre descuenta stock y guarda el pedido en localStorage).
+//
+// Estados (useState): controlan las fases del pago (formulario de
+// datos, pasarela simulada, procesando y comprobante) y los campos
+// de la tarjeta. La pasarela es SIMULADA: genera un TXN de ejemplo,
+// no cobra de verdad. Los pagos digitales se confirman automáticamente.
+// ============================================================
 import { useState } from 'react';
 import { formatearPrecio } from '../../data/productosData';
 

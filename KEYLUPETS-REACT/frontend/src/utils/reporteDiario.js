@@ -26,7 +26,13 @@ function esEfectivo(metodo) {
  *   totales: { efectivo, digital, ingresos, unidades }
  *   salidasPorCategoria: [{ categoria, nombre, id, cantidad, valor }]
  */
-export function generarReporteDiario({ fecha, ventas, totales, salidasPorCategoria }) {
+export function generarReporteDiario({
+  fecha,
+  ventas,
+  totales,
+  salidasPorCategoria,
+  ingresosAutorizados = [],
+}) {
   const doc = new jsPDF();
   const anchoPagina = doc.internal.pageSize.getWidth();
   const ahora = new Date().toLocaleString('es-CO');
@@ -66,6 +72,15 @@ export function generarReporteDiario({ fecha, ventas, totales, salidasPorCategor
         { content: 'Total neto del día', styles: { fontStyle: 'bold' } },
         { content: pesos(totalNeto), styles: { fontStyle: 'bold' } },
       ],
+      // Ganancia bruta estimada (si se envía desde reportes del admin)
+      ...(totales.ganancia != null
+        ? [
+            [
+              { content: 'Ganancia bruta estimada', styles: { fontStyle: 'bold' } },
+              { content: pesos(totales.ganancia), styles: { fontStyle: 'bold' } },
+            ],
+          ]
+        : []),
     ],
     theme: 'grid',
     headStyles: { fillColor: [17, 17, 17] },
@@ -144,6 +159,30 @@ export function generarReporteDiario({ fecha, ventas, totales, salidasPorCategor
     styles: { fontSize: 8 },
     columnStyles: { 3: { halign: 'right' } },
   });
+  y = doc.lastAutoTable.finalY + 10;
+
+  // ===== Sección 4: Ingresos de proveedores autorizados (si se enviaron) =====
+  if (ingresosAutorizados.length > 0) {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('4. Ingresos de proveedores autorizados', 14, y);
+
+    autoTable(doc, {
+      startY: y + 3,
+      head: [['ID', 'Fecha', 'Proveedor', 'Producto', 'Unidades']],
+      body: ingresosAutorizados.map((i) => [
+        i.id,
+        i.fecha,
+        i.proveedor,
+        i.producto,
+        `+${i.cantidad}`,
+      ]),
+      theme: 'striped',
+      headStyles: { fillColor: [17, 17, 17] },
+      styles: { fontSize: 8 },
+      columnStyles: { 4: { halign: 'center' } },
+    });
+  }
 
   // ===== Pie de página: firmas + numeración =====
   const totalPaginas = doc.internal.getNumberOfPages();

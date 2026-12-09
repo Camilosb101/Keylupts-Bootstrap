@@ -1,3 +1,19 @@
+// ============================================================
+// CatalogoAdminPage.jsx — Catálogo editable del administrador
+// ------------------------------------------------------------
+// Pantalla donde el admin administra los productos de la tienda:
+// crear, editar (precio, costo, oferta, stock, imagen, categorías,
+// especies, visible/destacado) y eliminar.
+//
+// localStorage (productos): obtenerProductos/guardarProductos. Es la
+// MISMA fuente que ve el cliente en la tienda y el empleado en su
+// catálogo, así que todo cambio aquí se refleja en los tres roles.
+//
+// Estados (useState): lista de productos, texto de búsqueda y el
+// producto que se está editando en el modal. Las acciones sensibles
+// piden el PIN del admin mediante ModalPin.
+// siguienteCodigoProducto() asigna el código al crear uno nuevo.
+// ============================================================
 import { useState } from 'react';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
 import ModalPin from '../../components/common/ModalPin';

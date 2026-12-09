@@ -1,4 +1,10 @@
-// Pertenece a: Clase 04
+// ============================================================
+// NotFoundPage.jsx — Página de error 404
+// ------------------------------------------------------------
+// Se muestra cuando la URL no coincide con ninguna ruta definida
+// en App.jsx (ruta comodín "*"). Solo informa el error y ofrece un
+// enlace para volver al panel. No maneja estados ni localStorage.
+// ============================================================
 import { Link } from 'react-router-dom';
 
 export default function NotFoundPage() {

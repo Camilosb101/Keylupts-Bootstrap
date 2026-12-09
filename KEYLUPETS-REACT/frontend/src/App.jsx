@@ -1,3 +1,18 @@
+// ============================================================================
+// App.jsx — Mapa de rutas de KeyluPets (React Router)
+// ----------------------------------------------------------------------------
+// Aquí se define qué componente se muestra en cada URL. Hay 4 grupos:
+//   1. Públicas:  /, /login, /registro, /recuperar  (sin sesión)
+//   2. Empleado:  /empleado/*                        (protegidas)
+//   3. Admin:     /admin/*                            (protegidas + BloqueoSeccion por PIN)
+//   4. Usuario:   /usuario/*                          (tienda del cliente)
+//
+// - <ProtectedRoute> envuelve las rutas que requieren haber iniciado sesión.
+// - <BloqueoSeccion> protege las secciones sensibles del admin pidiendo PIN.
+// - Inventario y Pedidos son componentes COMPARTIDOS: el mismo componente se
+//   reutiliza para empleado y admin cambiando la prop `rol`.
+// ============================================================================
+
 import { Routes, Route, Navigate } from 'react-router-dom';
 // Páginas públicas (login, registro, inicio)
 import Login from './pages/pantalla-publica/Login';

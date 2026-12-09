@@ -1,3 +1,13 @@
+// ============================================================
+// SidebarAdmin.jsx — Menú lateral del administrador
+// ------------------------------------------------------------
+// Barra de navegación que aparece en todas las pantallas del admin.
+// Recibe la prop "activa" para resaltar el enlace de la sección actual
+// y usa <Link> para moverse entre secciones (panel, catálogo, pedidos,
+// inventario, autorizaciones, proveedores, equipo, reportes).
+// El botón de bloquear llama a bloquearSesion() (utils/seguridadAdmin)
+// para que el panel vuelva a pedir el PIN.
+// ============================================================
 import { Link, useNavigate } from 'react-router-dom';
 import { bloquearSesion } from '../../utils/seguridadAdmin';
 import '../../pages/compartido-usuario-empleado-admin/empleado.css';

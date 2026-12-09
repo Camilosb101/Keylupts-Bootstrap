@@ -1,3 +1,24 @@
+// ============================================================
+// PedidosEmpleadoPage.jsx — Gestión de pedidos (empleado y admin)
+// ------------------------------------------------------------
+// Pantalla compartida: la usan el empleado y el admin (por eso
+// importa los dos sidebars y elige cuál pintar según el rol).
+// Muestra todos los pedidos y permite avanzar su estado.
+//
+// Flujo de estados del pedido:
+//   Pendiente -> Realizado -> En preparación -> Listo -> Finalizado
+//   (y en cualquier momento se puede Cancelar)
+//
+// localStorage:
+//   - "keylupets_pedidos_v1": los pedidos (los crea el cliente al
+//     comprar; aquí se leen y se actualiza su estado).
+//   - Al marcar un pedido como pagado/vendido se descuenta inventario
+//     con descontarStockDePedido() (por id en pedidos web, por nombre
+//     en ventas manuales del punto de venta).
+//
+// También exporta obtenerPedidos() (lo reusa el panel del empleado)
+// y genera el reporte diario en PDF con generarReporteDiario().
+// ============================================================
 import { useState } from 'react';
 import SidebarEmpleado from '../../components/common/SidebarEmpleado';
 import SidebarAdmin from '../../components/common/SidebarAdmin';
@@ -8,6 +29,7 @@ import {
   ajustarStockPorNombre,
 } from '../../data/productosData';
 import { generarReporteDiario } from '../../utils/reporteDiario';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 // Descuenta del inventario las unidades de un pedido (venta pagada)
 function descontarStockDePedido(pedido) {
@@ -18,7 +40,6 @@ function descontarStockDePedido(pedido) {
     ajustarStockPorNombre(pedido.producto, -Number(pedido.cantidad || 0));
   }
 }
-import '../compartido-usuario-empleado-admin/empleado.css';
 
 // Normaliza la fecha de un pedido a formato 'YYYY-MM-DD' para comparar por día
 function fechaISO(fechaTexto) {

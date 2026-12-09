@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import SidebarAdmin from '../components/common/SidebarAdmin';
-import './empleado.css';
+import SidebarAdmin from '../../components/common/SidebarAdmin';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 const USUARIOS_INICIALES = [
   { id: 'USR-01', nombre: 'Camilo Ramírez', correo: 'camilo@keylupets.com', rol: 'Administrador', activo: true },

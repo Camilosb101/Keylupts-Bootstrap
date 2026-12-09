@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import SidebarEmpleado from '../components/common/SidebarEmpleado';
-import { obtenerProductos, formatearPrecio } from '../data/productosData';
-import { obtenerPedidos } from './PedidosEmpleadoPage';
-import './empleado.css';
+import SidebarEmpleado from '../../components/common/SidebarEmpleado';
+import { obtenerProductos, formatearPrecio } from '../../data/productosData';
+import { obtenerPedidos } from '../compartido-empleado-admin/PedidosEmpleadoPage';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 function EmpleadoPanelPage() {
   const productos = obtenerProductos();

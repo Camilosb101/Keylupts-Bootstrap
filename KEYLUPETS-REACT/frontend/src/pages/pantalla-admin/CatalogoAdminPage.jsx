@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import SidebarAdmin from '../components/common/SidebarAdmin';
-import './empleado.css';
+import SidebarAdmin from '../../components/common/SidebarAdmin';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 const PRODUCTOS_INICIALES = [
   { id: 'PROD-01', nombre: 'Alimento para gato', categoria: 'Comida', precio: 18500, stock: 24 },

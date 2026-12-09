@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import SidebarEmpleado from '../components/common/SidebarEmpleado';
-import SidebarAdmin from '../components/common/SidebarAdmin';
-import { obtenerProductos, formatearPrecio } from '../data/productosData';
-import './empleado.css';
+import SidebarEmpleado from '../../components/common/SidebarEmpleado';
+import SidebarAdmin from '../../components/common/SidebarAdmin';
+import { obtenerProductos, formatearPrecio } from '../../data/productosData';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 export const ESTADOS_PEDIDO = [
   'Pendiente',

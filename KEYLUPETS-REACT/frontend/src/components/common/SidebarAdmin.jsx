@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import '../../pages/empleado.css';
+import '../../pages/compartido-usuario-empleado-admin/empleado.css';
 
 function SidebarAdmin({ activa = 'panel' }) {
   return (

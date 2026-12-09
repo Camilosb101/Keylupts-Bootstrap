@@ -35,6 +35,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 24,
     imagen: '/img/productos/alimento-gato.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Alimento seco balanceado para gatos, formulado para brindar una nutrición completa que apoya la energía y la vitalidad diaria de tu felino.',
+    especificaciones: [
+      { etiqueta: 'Ingredientes', valor: 'Proteína animal, cereales y vitaminas' },
+      { etiqueta: 'Beneficio', valor: 'Nutrición completa y pelaje saludable' },
+      { etiqueta: 'Etapa recomendada', valor: 'Gatos adultos' },
+    ],
     mascotas: ['gato'],
   },
   {
@@ -46,6 +53,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 15,
     imagen: '/img/productos/alimento-perro.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Comida balanceada para perros adultos, con nutrientes esenciales que apoyan la digestión, la energía y el bienestar general de tu mascota.',
+    especificaciones: [
+      { etiqueta: 'Ingredientes', valor: 'Proteína de pollo, cereales y minerales' },
+      { etiqueta: 'Beneficio', valor: 'Digestión y energía diaria' },
+      { etiqueta: 'Etapa recomendada', valor: 'Perros adultos' },
+    ],
     mascotas: ['perro'],
   },
   {
@@ -57,6 +71,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 8,
     imagen: '/img/productos/Collar para gato.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Collar cómodo y resistente pensado para el uso diario, con un diseño ligero que se adapta al cuello de tu gato sin incomodarlo.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Nylon suave de alta resistencia' },
+      { etiqueta: 'Cierre', valor: 'Hebilla de seguridad ajustable' },
+      { etiqueta: 'Ideal para', valor: 'Gatos de todas las edades' },
+    ],
     mascotas: ['gato'],
   },
   {
@@ -68,6 +89,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 30,
     imagen: '/img/productos/Pelota interactiva.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Pelota pensada para el juego activo y el entretenimiento, ideal para estimular el movimiento y fortalecer el vínculo con tu mascota.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Caucho resistente no tóxico' },
+      { etiqueta: 'Resistencia', valor: 'Apta para mordidas moderadas' },
+      { etiqueta: 'Beneficio', valor: 'Ejercicio y estimulación mental' },
+    ],
     mascotas: ['perro', 'gato'],
   },
   {
@@ -79,6 +107,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 5,
     imagen: '/img/productos/Vitamina para mascota.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Suplemento vitamínico que complementa la alimentación diaria para apoyar el bienestar, la energía y las defensas de tu mascota.',
+    especificaciones: [
+      { etiqueta: 'Componentes', valor: 'Vitaminas y minerales esenciales' },
+      { etiqueta: 'Modo de uso', valor: 'Mezclar con el alimento habitual' },
+      { etiqueta: 'Frecuencia', valor: 'Uso diario según indicación' },
+    ],
     mascotas: ['perro', 'gato', 'roedores', 'aves', 'conejos'],
   },
   {
@@ -90,6 +125,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 11,
     imagen: '/img/productos/Cama para perro.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Cama acolchada que ofrece un espacio cómodo y cálido para el descanso, ayudando a que tu mascota relaje su cuerpo y duerma mejor.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Tela suave con relleno acolchado' },
+      { etiqueta: 'Limpieza', valor: 'Superficie fácil de limpiar' },
+      { etiqueta: 'Ideal para', valor: 'Perros y gatos medianos' },
+    ],
     mascotas: ['perro', 'gato'],
   },
 
@@ -103,6 +145,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 20,
     imagen: '/img/productos/comida-gato.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Comida húmeda en salsa para gatos, una opción sabrosa que aporta hidratación extra y complementa la dieta diaria de tu felino.',
+    especificaciones: [
+      { etiqueta: 'Ingredientes', valor: 'Trozos de carne en salsa' },
+      { etiqueta: 'Beneficio', valor: 'Apoya la hidratación diaria' },
+      { etiqueta: 'Etapa recomendada', valor: 'Gatos de todas las edades' },
+    ],
     mascotas: ['gato'],
   },
   {
@@ -114,6 +163,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 18,
     imagen: '/img/productos/snacks-perro.jpeg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Snacks horneados naturales, ideales como premio durante el entrenamiento o como recompensa para consentir a tu perro.',
+    especificaciones: [
+      { etiqueta: 'Ingredientes', valor: 'Horneados con ingredientes naturales' },
+      { etiqueta: 'Beneficio', valor: 'Premio para entrenamiento' },
+      { etiqueta: 'Etapa recomendada', valor: 'Perros de todas las edades' },
+    ],
     mascotas: ['perro'],
   },
   {
@@ -125,6 +181,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 12,
     imagen: '/img/productos/Alimento para cachorro.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Alimento especial para cachorros, con una fórmula rica en proteínas y calcio que acompaña su crecimiento y desarrollo saludable.',
+    especificaciones: [
+      { etiqueta: 'Ingredientes', valor: 'Alto en proteínas y calcio' },
+      { etiqueta: 'Beneficio', valor: 'Apoya el crecimiento sano' },
+      { etiqueta: 'Etapa recomendada', valor: 'Cachorros' },
+    ],
     mascotas: ['perro'],
   },
   {
@@ -136,6 +199,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 21,
     imagen: '/img/productos/Galletas dentales para perro.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Galletas crujientes con forma dental que ayudan a reducir la acumulación de sarro mientras tu perro disfruta de un rico premio.',
+    especificaciones: [
+      { etiqueta: 'Ingredientes', valor: 'Cereales con textura crujiente' },
+      { etiqueta: 'Beneficio', valor: 'Ayuda a reducir el sarro' },
+      { etiqueta: 'Etapa recomendada', valor: 'Perros adultos' },
+    ],
     mascotas: ['perro'],
   },
 
@@ -149,6 +219,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 14,
     imagen: '/img/productos/Correa retráctil 5m.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Correa retráctil de hasta 5 metros con agarre ergonómico y freno de seguridad, pensada para paseos cómodos y con control.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Cinta resistente con mango ergonómico' },
+      { etiqueta: 'Mecanismo', valor: 'Freno de seguridad y bloqueo' },
+      { etiqueta: 'Longitud', valor: 'Hasta 5 metros' },
+    ],
     mascotas: ['perro'],
   },
   {
@@ -160,6 +237,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 19,
     imagen: '/img/productos/Comedero doble antideslizante.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Comedero doble en acero inoxidable con base antideslizante, ideal para servir agua y alimento en un mismo lugar de forma ordenada.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Acero inoxidable removible' },
+      { etiqueta: 'Base', valor: 'Antideslizante para mayor estabilidad' },
+      { etiqueta: 'Ideal para', valor: 'Agua y alimento' },
+    ],
     mascotas: ['perro', 'gato', 'conejos'],
   },
   {
@@ -171,6 +255,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 10,
     imagen: '/img/productos/Arnés acolchado reflectivo.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Arnés acolchado con bandas reflectivas que mejoran la visibilidad en paseos nocturnos, ajustable y transpirable para mayor comodidad.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Tejido acolchado y transpirable' },
+      { etiqueta: 'Seguridad', valor: 'Bandas reflectivas para la noche' },
+      { etiqueta: 'Ajuste', valor: 'Correas regulables' },
+    ],
     mascotas: ['perro'],
   },
   {
@@ -182,6 +273,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 6,
     imagen: '/img/productos/Guacal transportador mediano.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Guacal transportador de tamaño mediano con estructura ventilada y puerta metálica segura, pensado para viajes y visitas al veterinario.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Plástico resistente con puerta metálica' },
+      { etiqueta: 'Ventilación', valor: 'Aberturas laterales para el aire' },
+      { etiqueta: 'Ideal para', valor: 'Mascotas medianas' },
+    ],
     mascotas: ['perro', 'gato', 'conejos'],
   },
 
@@ -195,6 +293,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 22,
     imagen: '/img/productos/Ratón con catnip para gato.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Juguete con forma de ratón relleno de catnip, que despierta el instinto de caza de tu gato y lo ayuda a mantenerse activo y relajado.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Tela suave con relleno de catnip' },
+      { etiqueta: 'Beneficio', valor: 'Estimula el instinto de caza' },
+      { etiqueta: 'Ideal para', valor: 'Gatos de todas las edades' },
+    ],
     mascotas: ['gato'],
   },
   {
@@ -206,6 +311,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 16,
     imagen: '/img/productos/Cuerda mordedora resistente.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Cuerda de algodón trenzado resistente, ideal para juegos de tira y afloja que además ayudan a limpiar los dientes de tu perro.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Cuerda de algodón trenzado' },
+      { etiqueta: 'Resistencia', valor: 'Apta para mordidas fuertes' },
+      { etiqueta: 'Beneficio', valor: 'Ayuda a la limpieza dental' },
+    ],
     mascotas: ['perro'],
   },
   {
@@ -217,6 +329,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 9,
     imagen: '/img/productos/Rascador compacto para gato.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Rascador compacto con superficie de sisal que invita a tu gato a afilar sus uñas en el lugar correcto, protegiendo tus muebles.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Sisal natural sobre base firme' },
+      { etiqueta: 'Beneficio', valor: 'Protege los muebles del hogar' },
+      { etiqueta: 'Ideal para', valor: 'Gatos de todas las edades' },
+    ],
     mascotas: ['gato'],
   },
   {
@@ -228,6 +347,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 15,
     imagen: '/img/productos/Hueso de caucho dispensador.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Hueso de caucho con espacio interno para esconder premios, un juguete que mantiene a tu perro entretenido y mentalmente activo.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Caucho resistente no tóxico' },
+      { etiqueta: 'Resistencia', valor: 'Apta para mordidas moderadas' },
+      { etiqueta: 'Beneficio', valor: 'Dispensa premios y entretiene' },
+    ],
     mascotas: ['perro'],
   },
   {
@@ -239,6 +365,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 25,
     imagen: '/img/productos/Varita con plumas para gato.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Varita interactiva con plumas y cascabel que invita a tu gato a saltar y jugar, ideal para su ejercicio diario y diversión.',
+    especificaciones: [
+      { etiqueta: 'Material', valor: 'Varilla con plumas y cascabel' },
+      { etiqueta: 'Beneficio', valor: 'Ejercicio y juego interactivo' },
+      { etiqueta: 'Ideal para', valor: 'Gatos de todas las edades' },
+    ],
     mascotas: ['gato'],
   },
 
@@ -252,6 +385,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 13,
     imagen: '/img/productos/Shampoo hipoalergénico.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Shampoo hipoalergénico con avena, formulado para limpiar suavemente pieles sensibles sin causar irritación durante el baño.',
+    especificaciones: [
+      { etiqueta: 'Componentes', valor: 'Avena y agentes suaves' },
+      { etiqueta: 'Modo de uso', valor: 'Aplicar, masajear y enjuagar' },
+      { etiqueta: 'Ideal para', valor: 'Pieles sensibles' },
+    ],
     mascotas: ['perro', 'gato', 'conejos'],
   },
   {
@@ -263,6 +403,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 10,
     imagen: '/img/productos/Antipulgas en pipeta.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Pipeta antipulgas de aplicación sencilla que brinda protección mensual contra pulgas y garrapatas para el cuidado de tu mascota.',
+    especificaciones: [
+      { etiqueta: 'Componentes', valor: 'Agentes antiparasitarios' },
+      { etiqueta: 'Modo de uso', valor: 'Aplicar sobre la piel del cuello' },
+      { etiqueta: 'Frecuencia', valor: 'Protección mensual' },
+    ],
     mascotas: ['perro', 'gato'],
   },
   {
@@ -274,6 +421,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 17,
     imagen: '/img/productos/Kit dental enzimático.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Kit dental con cepillo suave y crema enzimática que ayuda a prevenir el sarro y el mal aliento, cuidando la higiene bucal de tu mascota.',
+    especificaciones: [
+      { etiqueta: 'Componentes', valor: 'Crema enzimática y cepillo suave' },
+      { etiqueta: 'Modo de uso', valor: 'Cepillar los dientes suavemente' },
+      { etiqueta: 'Frecuencia', valor: 'Uso regular recomendado' },
+    ],
     mascotas: ['perro', 'gato'],
   },
   {
@@ -285,6 +439,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 8,
     imagen: '/img/productos/Aceite de salmón Omega 3.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Suplemento líquido de aceite de salmón rico en Omega 3, que fortalece el pelaje y apoya la salud de las articulaciones de tu mascota.',
+    especificaciones: [
+      { etiqueta: 'Componentes', valor: 'Ácidos grasos Omega 3' },
+      { etiqueta: 'Modo de uso', valor: 'Agregar sobre el alimento' },
+      { etiqueta: 'Frecuencia', valor: 'Uso diario según indicación' },
+    ],
     mascotas: ['perro', 'gato'],
   },
   {
@@ -296,6 +457,13 @@ export const PRODUCTOS_KEYLUPETS = [
     stock: 14,
     imagen: '/img/productos/Limpiador ótico suave.jpg',
     estado: 'aprobado',
+    descripcionDetalle:
+      'Solución limpiadora suave para los oídos que ayuda a mantener las orejas de tu mascota sanas, limpias y libres de malos olores.',
+    especificaciones: [
+      { etiqueta: 'Componentes', valor: 'Solución limpiadora suave' },
+      { etiqueta: 'Modo de uso', valor: 'Aplicar y limpiar el oído externo' },
+      { etiqueta: 'Frecuencia', valor: 'Uso regular según necesidad' },
+    ],
     mascotas: ['perro', 'gato', 'conejos'],
   },
 ];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import SidebarAdmin from '../components/common/SidebarAdmin';
-import './empleado.css';
+import SidebarAdmin from '../../components/common/SidebarAdmin';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 const REPORTE_VENTAS = [
   { id: 'VTA-101', fecha: '2026-12-01', cliente: 'María López', total: 43400, estado: 'Completada' },

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import SidebarEmpleado from '../components/common/SidebarEmpleado';
-import './empleado.css';
+import SidebarEmpleado from '../../components/common/SidebarEmpleado';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 const PROVEEDORES_INICIALES = [
   {

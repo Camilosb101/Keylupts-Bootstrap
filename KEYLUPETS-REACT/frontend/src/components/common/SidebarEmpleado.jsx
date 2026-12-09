@@ -1,4 +1,4 @@
-import "../../pages/empleado.css";
+import "../../pages/compartido-usuario-empleado-admin/empleado.css";
 import { Link } from 'react-router-dom';
 
 function SidebarEmpleado({ activa = 'panel' }) {

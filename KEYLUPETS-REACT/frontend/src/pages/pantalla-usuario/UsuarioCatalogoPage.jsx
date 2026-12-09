@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import SidebarUsuario from '../components/common/SidebarUsuario';
-import CarritoPanel from '../components/usuario/CarritoPanel';
+import { useAuth } from '../../context/AuthContext';
+import SidebarUsuario from '../../components/common/SidebarUsuario';
+import CarritoPanel from '../../components/usuario/CarritoPanel';
 import {
   CATEGORIAS_PRODUCTOS,
   PRODUCTOS_KEYLUPETS,
   MASCOTAS_DISPONIBLES,
   formatearPrecio,
-} from '../data/productosData';
-import './empleado.css';
+} from '../../data/productosData';
+import '../compartido-usuario-empleado-admin/empleado.css';
 import './usuario.css';
 
 const CONFIG_VISTAS = {
@@ -17,7 +17,7 @@ const CONFIG_VISTAS = {
     eyebrow: 'Catálogo KeyluPets',
     titulo: 'Todo para el cuidado de tus mascotas',
     descripcion:
-      'Explora nuestros 24 productos, filtra por categoría o precio y arma tu pedido.',
+      'Explora nuestros 24 productos, filtra por categoría y arma tu pedido.',
     categoriaFija: null,
   },
   comida: {
@@ -93,7 +93,6 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   // Estados de filtros de productos
   const [busqueda, setBusqueda] = useState('');
   const [categoriaActiva, setCategoriaActiva] = useState('Todo');
-  const [rangoPrecio, setRangoPrecio] = useState('todos');
   const [orden, setOrden] = useState('destacados');
 
   // Cantidades seleccionadas por producto antes de añadir al carrito
@@ -116,7 +115,6 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   useEffect(() => {
     setBusqueda('');
     setCategoriaActiva('Todo');
-    setRangoPrecio('todos');
     setOrden('destacados');
     setProductoDetalle(null);
   }, [vista, mascota]);
@@ -237,7 +235,6 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   const limpiarFiltros = () => {
     setBusqueda('');
     setCategoriaActiva('Todo');
-    setRangoPrecio('todos');
     setOrden('destacados');
   };
 
@@ -265,13 +262,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
       item.descripcion.toLowerCase().includes(texto) ||
       item.categoria.toLowerCase().includes(texto);
 
-    let coincidePrecio = true;
-    if (rangoPrecio === 'bajo') coincidePrecio = item.precio <= 15000;
-    if (rangoPrecio === 'medio')
-      coincidePrecio = item.precio > 15000 && item.precio <= 25000;
-    if (rangoPrecio === 'alto') coincidePrecio = item.precio > 25000;
-
-    return coincideCategoria && coincideTexto && coincidePrecio;
+    return coincideCategoria && coincideTexto;
   }).sort((a, b) => {
     if (orden === 'precio-asc') return a.precio - b.precio;
     if (orden === 'precio-desc') return b.precio - a.precio;
@@ -282,7 +273,6 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
   const hayFiltrosActivos =
     busqueda.trim() !== '' ||
     (!config.categoriaFija && categoriaActiva !== 'Todo') ||
-    rangoPrecio !== 'todos' ||
     orden !== 'destacados';
 
   return (
@@ -389,47 +379,45 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
           ) : (
             /* ==================== VISTA CATÁLOGO Y CATEGORÍAS ==================== */
             <>
-              {/* Barra completa de filtros */}
-              <section
-                className="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4"
-                aria-label="Filtros de productos"
-              >
-                <div className="row g-3 align-items-center">
-                  {/* Buscador */}
-                  <div className="col-12 col-lg-5">
-                    <div className="input-group">
-                      <span className="input-group-text bg-dark text-white border-dark">
+              {/* Barra de filtros compacta sobre el fondo claro (sin caja pesada) */}
+              <section className="mb-4" aria-label="Filtros de productos">
+                {/* Fila superior: categorías a la izquierda, búsqueda y orden a la derecha */}
+                <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                  {/* Píldoras de categoría (solo en Catálogo completo) */}
+                  {!config.categoriaFija && (
+                    <div className="d-flex flex-wrap gap-2">
+                      {CATEGORIAS_PRODUCTOS.map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          className={`btn btn-sm rounded-pill px-3 ${
+                            categoriaActiva === cat ? 'btn-dark' : 'btn-outline-dark'
+                          }`}
+                          onClick={() => setCategoriaActiva(cat)}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Búsqueda + ordenamiento */}
+                  <div className="d-flex flex-column flex-sm-row gap-2 ms-lg-auto">
+                    <div className="input-group input-group-pill">
+                      <span className="input-group-text bg-white text-dark border-end-0">
                         <i className="bi bi-search" aria-hidden="true"></i>
                       </span>
                       <input
                         type="search"
-                        className="form-control border-dark"
+                        className="form-control border-start-0"
                         placeholder="Buscar por nombre o descripción..."
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                       />
                     </div>
-                  </div>
 
-                  {/* Filtro por rango de precio */}
-                  <div className="col-12 col-sm-6 col-lg-3">
                     <select
-                      className="form-select border-dark"
-                      aria-label="Filtrar por rango de precio"
-                      value={rangoPrecio}
-                      onChange={(e) => setRangoPrecio(e.target.value)}
-                    >
-                      <option value="todos">Todos los precios</option>
-                      <option value="bajo">Hasta $15.000</option>
-                      <option value="medio">$15.001 a $25.000</option>
-                      <option value="alto">Más de $25.000</option>
-                    </select>
-                  </div>
-
-                  {/* Ordenar resultados */}
-                  <div className="col-12 col-sm-6 col-lg-4">
-                    <select
-                      className="form-select border-dark"
+                      className="form-select rounded-pill"
                       aria-label="Ordenar productos"
                       value={orden}
                       onChange={(e) => setOrden(e.target.value)}
@@ -442,26 +430,8 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                   </div>
                 </div>
 
-                {/* Botones rápidos de categoría (solo en Catálogo completo) */}
-                {!config.categoriaFija && (
-                  <div className="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
-                    {CATEGORIAS_PRODUCTOS.map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        className={`btn btn-sm ${
-                          categoriaActiva === cat ? 'btn-dark' : 'btn-outline-dark'
-                        }`}
-                        onClick={() => setCategoriaActiva(cat)}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Resumen de resultados + botón limpiar */}
-                <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                {/* Fila inferior: contador y botón limpiar (si hay filtros activos) */}
+                <div className="d-flex flex-wrap align-items-center gap-2 mt-3">
                   <small className="text-muted">
                     Mostrando <strong>{productosFiltrados.length}</strong>{' '}
                     {productosFiltrados.length === 1 ? 'producto' : 'productos'}
@@ -486,7 +456,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
                   <i className="bi bi-search fs-1 text-muted d-block mb-2"></i>
                   <h2 className="h5 fw-bold">No encontramos productos con esos filtros</h2>
                   <p className="text-muted mb-3">
-                    Prueba cambiando el término de búsqueda o el rango de precio.
+                    Prueba cambiando el término de búsqueda o la categoría.
                   </p>
                   <div>
                     <button
@@ -508,37 +478,48 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
 
                     return (
                       <div className="col" key={producto.id}>
-                        <article className="card h-100 border-0 shadow-sm rounded-4">
-                          <div className="producto-img-box">
+                        <article className="card h-100 border-0 shadow-sm rounded-4 producto-card">
+                          {/* Imagen a ancho completo, clickable para abrir el detalle */}
+                          <button
+                            type="button"
+                            className="producto-img-top"
+                            onClick={() => abrirModalDetalle(producto)}
+                            aria-label={`Ver detalle de ${producto.nombre}`}
+                          >
                             <img
                               src={encodeURI(producto.imagen)}
                               alt={producto.nombre}
                             />
-                          </div>
+                            {/* Botón flotante discreto que aparece al pasar el mouse */}
+                            <span className="producto-vista-rapida">
+                              <i className="bi bi-eye me-1"></i>
+                              Vista rápida
+                            </span>
+                          </button>
 
                           <div className="card-body d-flex flex-column justify-content-between p-4">
                             <div>
                               <div className="mb-2">
-                                <span className="badge bg-dark">{producto.categoria}</span>
+                                <span className="badge-categoria">{producto.categoria}</span>
                               </div>
-                              <h2 className="h5 fw-bold mb-2">{producto.nombre}</h2>
+                              {/* Título clickable para abrir el detalle */}
+                              <h2
+                                className="h5 fw-bold mb-2 producto-titulo"
+                                onClick={() => abrirModalDetalle(producto)}
+                              >
+                                {producto.nombre}
+                              </h2>
                               <p className="text-muted small mb-3">
                                 {producto.descripcion}
                               </p>
                             </div>
 
                             <div className="pt-3 border-top">
-                              <div className="d-flex justify-content-between align-items-center mb-3">
-                                <span className="fw-bold fs-5">
+                              {/* Precio destacado */}
+                              <div className="mb-3">
+                                <span className="fw-bold fs-4">
                                   {formatearPrecio(producto.precio)}
                                 </span>
-                                <button
-                                  type="button"
-                                  className="btn btn-outline-dark btn-sm"
-                                  onClick={() => abrirModalDetalle(producto)}
-                                >
-                                  Ver detalle
-                                </button>
                               </div>
 
                               {/* Selector de cantidad + Botón agregar */}
@@ -575,7 +556,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
 
                                 <button
                                   type="button"
-                                  className={`btn flex-grow-1 btn-sm fw-bold ${
+                                  className={`btn flex-grow-1 btn-sm fw-bold rounded-pill ${
                                     recienAgregado ? 'btn-secondary' : 'btn-dark'
                                   }`}
                                   disabled={sinDisponibilidad}
@@ -622,7 +603,7 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
         )}
       </button>
 
-      {/* Modal de detalle del producto (sin mostrar stock) */}
+      {/* Modal de detalle del producto: 2 columnas en escritorio, vertical en móvil */}
       {productoDetalle && (
         <>
           <div
@@ -630,91 +611,117 @@ function UsuarioCatalogoPage({ vista = 'catalogo' }) {
             onClick={() => setProductoDetalle(null)}
           ></div>
           <div className="usuario-modal-wrap" role="dialog" aria-modal="true">
-            <div className="usuario-modal-card overflow-hidden">
-              <div style={{ height: '240px', background: '#f8f9fa' }}>
-                <img
-                  src={encodeURI(productoDetalle.imagen)}
-                  alt={productoDetalle.nombre}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              </div>
+            <div className="usuario-modal-card detalle-modal overflow-hidden">
+              {/* Botón de cierre con X en la esquina superior derecha */}
+              <button
+                type="button"
+                className="btn-close detalle-cerrar"
+                aria-label="Cerrar"
+                onClick={() => setProductoDetalle(null)}
+              ></button>
 
-              <div className="p-4">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <span className="badge bg-dark">{productoDetalle.categoria}</span>
-                  <small className="text-muted">Código: {productoDetalle.id}</small>
+              <div className="detalle-grid">
+                {/* Columna izquierda: imagen grande */}
+                <div className="detalle-img">
+                  <img
+                    src={encodeURI(productoDetalle.imagen)}
+                    alt={productoDetalle.nombre}
+                  />
                 </div>
 
-                <h2 className="h4 fw-bold mb-2">{productoDetalle.nombre}</h2>
-                <p className="text-muted mb-3">{productoDetalle.descripcion}</p>
+                {/* Columna derecha: información del producto */}
+                <div className="detalle-info">
+                  {(() => {
+                    const disponibleModal =
+                      obtenerDisponibleParaAgregar(productoDetalle);
+                    const cantidadSegura =
+                      disponibleModal <= 0
+                        ? 0
+                        : Math.min(cantidadModal, disponibleModal);
+                    const hayStock = disponibleModal > 0;
 
-                {(() => {
-                  const disponibleModal =
-                    obtenerDisponibleParaAgregar(productoDetalle);
-                  const cantidadSegura =
-                    disponibleModal <= 0
-                      ? 0
-                      : Math.min(cantidadModal, disponibleModal);
-
-                  return (
-                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
-                      <strong className="fs-4">
-                        {formatearPrecio(productoDetalle.precio)}
-                      </strong>
-
-                      <div className="d-flex align-items-center gap-2">
-                        <div className="selector-cantidad">
-                          <button
-                            type="button"
-                            className="btn-cantidad"
-                            disabled={disponibleModal <= 0 || cantidadSegura <= 1}
-                            onClick={() =>
-                              setCantidadModal((c) => Math.max(1, c - 1))
-                            }
-                          >
-                            −
-                          </button>
-                          <span className="valor-cantidad">{cantidadSegura}</span>
-                          <button
-                            type="button"
-                            className="btn-cantidad"
-                            disabled={
-                              disponibleModal <= 0 ||
-                              cantidadSegura >= disponibleModal
-                            }
-                            onClick={() =>
-                              setCantidadModal((c) =>
-                                Math.min(disponibleModal, c + 1)
-                              )
-                            }
-                          >
-                            +
-                          </button>
+                    return (
+                      <>
+                        {/* Categoría + código discreto */}
+                        <div className="d-flex align-items-center gap-2 mb-2">
+                          <span className="badge-categoria">
+                            {productoDetalle.categoria}
+                          </span>
+                          <small className="text-muted">{productoDetalle.id}</small>
                         </div>
 
-                        <button
-                          type="button"
-                          className="btn btn-outline-dark"
-                          onClick={() => setProductoDetalle(null)}
-                        >
-                          Cerrar
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-dark fw-bold"
-                          disabled={disponibleModal <= 0}
-                          onClick={() => {
-                            agregarAlCarrito(productoDetalle, cantidadSegura);
-                            setProductoDetalle(null);
-                          }}
-                        >
-                          <i className="bi bi-cart-plus me-1"></i>
-                          {disponibleModal <= 0 ? 'Límite alcanzado' : 'Agregar'}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })()}
+                        {/* Título grande */}
+                        <h2 className="h3 fw-bold mb-3">{productoDetalle.nombre}</h2>
+
+                        {/* Descripción detallada (usa la larga si existe, si no la corta) */}
+                        <p className="text-muted mb-3" style={{ lineHeight: 1.7 }}>
+                          {productoDetalle.descripcionDetalle ||
+                            productoDetalle.descripcion}
+                        </p>
+
+                        {/* Sección de características / especificaciones */}
+                        {productoDetalle.especificaciones && (
+                          <ul className="detalle-specs mb-4">
+                            {productoDetalle.especificaciones.map((spec) => (
+                              <li key={spec.etiqueta}>
+                                <strong>{spec.etiqueta}:</strong> {spec.valor}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        {/* Precio destacado */}
+                        <div className="fw-bold mb-4" style={{ fontSize: '2rem' }}>
+                          {formatearPrecio(productoDetalle.precio)}
+                        </div>
+
+                        {/* Selector de cantidad + botón amplio de agregar */}
+                        <div className="d-flex align-items-center gap-3 mt-auto">
+                          <div className="selector-cantidad">
+                            <button
+                              type="button"
+                              className="btn-cantidad"
+                              disabled={!hayStock || cantidadSegura <= 1}
+                              onClick={() =>
+                                setCantidadModal((c) => Math.max(1, c - 1))
+                              }
+                            >
+                              −
+                            </button>
+                            <span className="valor-cantidad">{cantidadSegura}</span>
+                            <button
+                              type="button"
+                              className="btn-cantidad"
+                              disabled={
+                                !hayStock || cantidadSegura >= disponibleModal
+                              }
+                              onClick={() =>
+                                setCantidadModal((c) =>
+                                  Math.min(disponibleModal, c + 1)
+                                )
+                              }
+                            >
+                              +
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            className="btn btn-dark fw-bold rounded-pill flex-grow-1 py-2"
+                            disabled={!hayStock}
+                            onClick={() => {
+                              agregarAlCarrito(productoDetalle, cantidadSegura);
+                              setProductoDetalle(null);
+                            }}
+                          >
+                            <i className="bi bi-cart-plus me-2"></i>
+                            {hayStock ? 'Agregar al carrito' : 'Límite alcanzado'}
+                          </button>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
               </div>
             </div>
           </div>

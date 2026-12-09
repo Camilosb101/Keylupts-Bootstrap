@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import SidebarEmpleado from '../components/common/SidebarEmpleado';
-import SidebarAdmin from '../components/common/SidebarAdmin';
+import SidebarEmpleado from '../../components/common/SidebarEmpleado';
+import SidebarAdmin from '../../components/common/SidebarAdmin';
 import {
   CATEGORIAS,
   obtenerProductos,
   guardarProductos,
   formatearPrecio,
-} from '../data/productosData';
-import './empleado.css';
+} from '../../data/productosData';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 function obtenerEstadoStock(stock) {
   if (stock <= 0) {

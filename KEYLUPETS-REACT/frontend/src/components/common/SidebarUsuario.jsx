@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import '../../pages/empleado.css';
-import '../../pages/usuario.css';
+import '../../pages/compartido-usuario-empleado-admin/empleado.css';
+import '../../pages/pantalla-usuario/usuario.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -347,67 +347,389 @@ function SidebarUsuario({ activa = 'catalogo' }) {
         <>
           <div className="usuario-backdrop" onClick={() => setModalActivo(null)}></div>
           <div className="usuario-modal-wrap" role="dialog" aria-modal="true">
-            <div className="usuario-modal-card p-4">
-              {/* Encabezado del modal con título según la sección y botón de cerrar */}
-              <div className="d-flex justify-content-between align-items-start mb-3">
-                <div>
-                  <p className="eyebrow mb-0">
-                    {modalActivo === 'config' ? 'Mi cuenta' : 'Información'}
-                  </p>
-                  <h2 className="h5 fw-bold mb-0">
-                    {modalActivo === 'config' && 'Configuración'}
-                    {modalActivo === 'nosotros' && 'Sobre nosotros'}
-                    {modalActivo === 'garantias' && 'Garantías de compra'}
-                    {modalActivo === 'envios' && 'Envíos'}
-                    {modalActivo === 'contacto' && 'Contacto'}
-                  </h2>
+            {/* "Sobre nosotros" y "Garantías" usan un tamaño más amplio (usuario-modal-xl) */}
+            <div
+              className={`usuario-modal-card ${
+                modalActivo === 'nosotros' || modalActivo === 'garantias'
+                  ? 'usuario-modal-xl'
+                  : 'p-4'
+              }`}
+            >
+              {/* Encabezado genérico: se oculta en los modales con diseño propio */}
+              {modalActivo !== 'nosotros' && modalActivo !== 'garantias' && (
+                <div className="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <p className="eyebrow mb-0">
+                      {modalActivo === 'config' ? 'Mi cuenta' : 'Información'}
+                    </p>
+                    <h2 className="h5 fw-bold mb-0">
+                      {modalActivo === 'config' && 'Configuración'}
+                      {modalActivo === 'envios' && 'Envíos'}
+                      {modalActivo === 'contacto' && 'Contacto'}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    aria-label="Cerrar"
+                    onClick={() => setModalActivo(null)}
+                  ></button>
                 </div>
-                <button
-                  type="button"
-                  className="btn-close"
-                  aria-label="Cerrar"
-                  onClick={() => setModalActivo(null)}
-                ></button>
-              </div>
+              )}
 
-              {/* Sección Sobre nosotros */}
+              {/* ==================== SOBRE NOSOTROS (diseño editorial) ==================== */}
               {modalActivo === 'nosotros' && (
-                <div className="text-muted">
-                  <p>
-                    En <strong>KeyluPets</strong> somos una tienda dedicada al cuidado y
-                    bienestar de perros y gatos. Ofrecemos alimento, accesorios, juguetes
-                    y productos de salud seleccionados para consentir a tu mascota.
-                  </p>
-                  <p className="mb-0">
-                    Nuestro compromiso es brindar productos de calidad, buena atención y
-                    precios justos para toda la familia peluda.
-                  </p>
+                <div className="nosotros">
+                  {/* Botón de cierre flotante sobre la imagen principal */}
+                  <button
+                    type="button"
+                    className="btn-close btn-close-white nosotros-cerrar"
+                    aria-label="Cerrar"
+                    onClick={() => setModalActivo(null)}
+                  ></button>
+
+                  {/* HERO: imagen principal real del catálogo + marca */}
+                  <header className="nosotros-hero">
+                    <img
+                      src="/img/productos/Collar para gato.jpg"
+                      alt="Mascota feliz de KeyluPets"
+                      className="nosotros-hero-img"
+                    />
+                    <div className="nosotros-hero-texto">
+                      <img
+                        src="/img/logodoshuellasblancas.png"
+                        alt="Logo KeyluPets"
+                        className="nosotros-hero-logo"
+                      />
+                      <h2 className="fw-bold mb-1">Bienvenido a KeyluPets</h2>
+                      <p className="mb-0">
+                        Cuidado y bienestar para cada mascota de tu hogar.
+                      </p>
+                    </div>
+                  </header>
+
+                  <div className="nosotros-cuerpo">
+                    {/* QUIÉNES SOMOS */}
+                    <section className="mb-4">
+                      <p className="eyebrow mb-1">Quiénes somos</p>
+                      <p className="text-muted mb-0">
+                        En <strong>KeyluPets</strong> somos una tienda dedicada a ofrecer
+                        productos para el cuidado y bienestar de las mascotas. Reunimos
+                        alimento, accesorios, juguetes y artículos de salud pensados para
+                        acompañar el día a día de perros, gatos y más integrantes peludos
+                        del hogar.
+                      </p>
+                    </section>
+
+                    {/* QUÉ OFRECEMOS: tarjetas con imágenes reales por categoría */}
+                    <section className="mb-4">
+                      <p className="eyebrow mb-2">Qué ofrecemos</p>
+                      <div className="row row-cols-2 row-cols-md-4 g-3">
+                        <div className="col">
+                          <article className="nosotros-card">
+                            <img
+                              src="/img/productos/alimento-perro.jpg"
+                              alt="Alimentación"
+                            />
+                            <span>Alimentación</span>
+                          </article>
+                        </div>
+                        <div className="col">
+                          <article className="nosotros-card">
+                            <img
+                              src="/img/productos/Cama para perro.jpg"
+                              alt="Accesorios"
+                            />
+                            <span>Accesorios</span>
+                          </article>
+                        </div>
+                        <div className="col">
+                          <article className="nosotros-card">
+                            <img
+                              src="/img/productos/Pelota interactiva.jpg"
+                              alt="Juguetes"
+                            />
+                            <span>Juguetes</span>
+                          </article>
+                        </div>
+                        <div className="col">
+                          <article className="nosotros-card">
+                            <img
+                              src="/img/productos/Vitamina para mascota.jpg"
+                              alt="Salud y bienestar"
+                            />
+                            <span>Salud y bienestar</span>
+                          </article>
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* NUESTRO COMPROMISO */}
+                    <section className="mb-4">
+                      <p className="eyebrow mb-2">Nuestro compromiso</p>
+                      <div className="row g-3">
+                        <div className="col-12 col-md-4">
+                          <div className="nosotros-compromiso">
+                            <i className="bi bi-bag-heart"></i>
+                            <strong>Productos seleccionados</strong>
+                            <small>Elegimos artículos útiles para cada mascota.</small>
+                          </div>
+                        </div>
+                        <div className="col-12 col-md-4">
+                          <div className="nosotros-compromiso">
+                            <i className="bi bi-stars"></i>
+                            <strong>Cuidado más fácil</strong>
+                            <small>Todo en un mismo lugar para tu mascota.</small>
+                          </div>
+                        </div>
+                        <div className="col-12 col-md-4">
+                          <div className="nosotros-compromiso">
+                            <i className="bi bi-emoji-smile"></i>
+                            <strong>Compra agradable</strong>
+                            <small>Una experiencia clara y sencilla.</small>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* INFORMACIÓN QUE GENERA CONFIANZA: accesos a las otras secciones reales */}
+                    <section>
+                      <p className="eyebrow mb-2">Información útil</p>
+                      <div className="d-flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark btn-sm"
+                          onClick={() => setModalActivo('contacto')}
+                        >
+                          <i className="bi bi-telephone me-1"></i>
+                          Contacto
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark btn-sm"
+                          onClick={() => setModalActivo('envios')}
+                        >
+                          <i className="bi bi-truck me-1"></i>
+                          Envíos
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark btn-sm"
+                          onClick={() => setModalActivo('garantias')}
+                        >
+                          <i className="bi bi-shield-check me-1"></i>
+                          Garantías
+                        </button>
+                      </div>
+                    </section>
+                  </div>
                 </div>
               )}
 
-              {/* Sección Garantías de compra */}
+              {/* ==================== GARANTÍAS (compra segura y respaldada) ==================== */}
               {modalActivo === 'garantias' && (
-                <div className="text-muted">
-                  <p>Tu compra en KeyluPets está respaldada por nuestras garantías:</p>
-                  <ul className="mb-0">
-                    <li>Productos originales y en buen estado.</li>
-                    <li>Cambios dentro de los primeros 5 días por defectos de fábrica.</li>
-                    <li>Devolución del dinero si el producto llega dañado.</li>
-                    <li>Atención a reclamos a través de nuestros canales de contacto.</li>
-                  </ul>
+                <div className="garantias">
+                  {/* Encabezado destacado con icono de escudo */}
+                  <header className="garantias-hero">
+                    <button
+                      type="button"
+                      className="btn-close btn-close-white garantias-cerrar"
+                      aria-label="Cerrar"
+                      onClick={() => setModalActivo(null)}
+                    ></button>
+                    <div className="garantias-escudo">
+                      <i className="bi bi-shield-check"></i>
+                    </div>
+                    <div>
+                      <p className="eyebrow-claro mb-1">Compra segura y respaldada</p>
+                      <h2 className="fw-bold mb-0">Garantías de compra</h2>
+                    </div>
+                  </header>
+
+                  <div className="garantias-cuerpo">
+                    {/* Proceso de compra en 3 pasos */}
+                    <section className="mb-4">
+                      <p className="eyebrow mb-3">Cómo funciona tu compra</p>
+                      <div className="garantias-pasos">
+                        <div className="garantias-paso">
+                          <span className="garantias-paso-num">1</span>
+                          <i className="bi bi-bag-check"></i>
+                          <strong>Selecciona productos</strong>
+                          <small>Explora el catálogo y agrégalos al carrito.</small>
+                        </div>
+
+                        <i className="bi bi-chevron-right garantias-flecha"></i>
+
+                        <div className="garantias-paso">
+                          <span className="garantias-paso-num">2</span>
+                          <i className="bi bi-credit-card"></i>
+                          <strong>Paga en línea</strong>
+                          <small>Usa los medios de pago habilitados.</small>
+                        </div>
+
+                        <i className="bi bi-chevron-right garantias-flecha"></i>
+
+                        {/* Paso final destacado: recoger en tienda */}
+                        <div className="garantias-paso garantias-paso-destacado">
+                          <span className="garantias-paso-num">3</span>
+                          <i className="bi bi-shop"></i>
+                          <strong>Recoge en tienda</strong>
+                          <small>Acércate personalmente al establecimiento.</small>
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Aviso importante: no hay domicilios */}
+                    <div className="garantias-aviso mb-4">
+                      <i className="bi bi-exclamation-triangle-fill"></i>
+                      <p className="mb-0">
+                        <strong>Importante:</strong> Actualmente no contamos con servicio de
+                        entrega a domicilio. Todos los pedidos deben recogerse
+                        presencialmente en nuestra tienda.
+                      </p>
+                    </div>
+
+                    {/* Tarjetas de garantías reales de la tienda */}
+                    <section>
+                      <p className="eyebrow mb-3">Tu compra está respaldada</p>
+                      <div className="row row-cols-1 row-cols-md-2 g-3">
+                        <div className="col">
+                          <article className="garantias-card">
+                            <i className="bi bi-patch-check"></i>
+                            <div>
+                              <strong>Productos originales</strong>
+                              <small>Artículos en buen estado y verificados.</small>
+                            </div>
+                          </article>
+                        </div>
+                        <div className="col">
+                          <article className="garantias-card">
+                            <i className="bi bi-arrow-repeat"></i>
+                            <div>
+                              <strong>Cambios por defectos</strong>
+                              <small>
+                                Dentro de los primeros 5 días por defectos de fabricación.
+                              </small>
+                            </div>
+                          </article>
+                        </div>
+                        <div className="col">
+                          <article className="garantias-card">
+                            <i className="bi bi-cash-coin"></i>
+                            <div>
+                              <strong>Devolución del dinero</strong>
+                              <small>
+                                Cuando el producto se entrega dañado, según las condiciones
+                                aplicables.
+                              </small>
+                            </div>
+                          </article>
+                        </div>
+                        <div className="col">
+                          <article className="garantias-card">
+                            <i className="bi bi-headset"></i>
+                            <div>
+                              <strong>Atención a reclamaciones</strong>
+                              <small>A través de nuestros canales de contacto.</small>
+                            </div>
+                          </article>
+                        </div>
+                      </div>
+
+                      {/* Acceso directo al contacto para reclamaciones */}
+                      <div className="mt-3">
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark btn-sm"
+                          onClick={() => setModalActivo('contacto')}
+                        >
+                          <i className="bi bi-telephone me-1"></i>
+                          Ver canales de contacto
+                        </button>
+                      </div>
+                    </section>
+                  </div>
                 </div>
               )}
 
-              {/* Sección Envíos */}
+              {/* ==================== ENVÍOS / RECOGIDA DE PEDIDOS ==================== */}
               {modalActivo === 'envios' && (
-                <div className="text-muted">
-                  <p>Conoce cómo manejamos los envíos de tus pedidos:</p>
-                  <ul className="mb-0">
-                    <li>Envíos a domicilio en la ciudad en 1 a 3 días hábiles.</li>
-                    <li>Opción de recoger en tienda sin costo adicional.</li>
-                    <li>Seguimiento del pedido desde la sección "Mis pedidos".</li>
-                    <li>Envío gratis en compras superiores a $80.000.</li>
-                  </ul>
+                <div className="envios">
+                  {/* Intro de recogida de pedidos */}
+                  <p className="text-muted mb-4">
+                    En <strong>KeyluPets</strong> puedes realizar tus compras y pagos
+                    directamente desde nuestra tienda virtual. Una vez completada tu compra,
+                    podrás recoger tu pedido presencialmente en nuestro establecimiento.
+                  </p>
+
+                  {/* ¿Cómo recibir tu pedido? en tarjetas */}
+                  <p className="eyebrow mb-2">¿Cómo recibir tu pedido?</p>
+                  <div className="d-flex flex-column gap-2 mb-4">
+                    <div className="envios-item">
+                      <i className="bi bi-credit-card-2-front"></i>
+                      <div>
+                        <strong>Compra en línea</strong>
+                        <small>
+                          Selecciona tus productos y realiza el pago desde nuestra
+                          plataforma.
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="envios-item">
+                      <i className="bi bi-shop"></i>
+                      <div>
+                        <strong>Recogida en tienda</strong>
+                        <small>
+                          Acércate a nuestro establecimiento para recibir los productos que
+                          compraste.
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="envios-item">
+                      <i className="bi bi-cash-stack"></i>
+                      <div>
+                        <strong>Sin costos adicionales</strong>
+                        <small>
+                          Recoge tu pedido directamente en nuestra tienda, sin gastos de
+                          envío.
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Dirección y horario de recogida en dos tarjetas destacadas */}
+                  <div className="row g-3 mb-4">
+                    <div className="col-12 col-md-6">
+                      <div className="envios-dato">
+                        <i className="bi bi-geo-alt-fill"></i>
+                        <p className="eyebrow mb-1">Dirección de recogida</p>
+                        <strong>Calle 26 # 2B-11</strong>
+                      </div>
+                    </div>
+                    <div className="col-12 col-md-6">
+                      <div className="envios-dato">
+                        <i className="bi bi-clock-fill"></i>
+                        <p className="eyebrow mb-1">Horario de atención</p>
+                        <strong>De 9:00 a. m. a 9:00 p. m.</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Aviso de información importante */}
+                  <div className="garantias-aviso">
+                    <i className="bi bi-exclamation-triangle-fill"></i>
+                    <p className="mb-0">
+                      <strong>Importante:</strong> Actualmente no contamos con servicio de
+                      domicilios ni envíos. Todos los pedidos realizados y pagados en línea
+                      deben recogerse presencialmente en nuestra tienda.
+                    </p>
+                  </div>
+
+                  <p className="text-center text-muted small mt-4 mb-0">
+                    ¡Te esperamos en KeyluPets! 🐾
+                  </p>
                 </div>
               )}
 

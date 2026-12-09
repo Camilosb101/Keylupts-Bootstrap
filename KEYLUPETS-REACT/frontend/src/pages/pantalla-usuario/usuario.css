@@ -1,0 +1,1000 @@
+/* Estilos del módulo Usuario (sin sidebar izquierdo, con drawer derecho en Perfil y carrito flotante) */
+
+.panel-layout-usuario {
+  display: block;
+}
+
+/* Se corrige el selector (tenía un punto de más) para que sí aplique y anule el margen del sidebar */
+.contenido-panel-usuario {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: 100%;
+  max-width: 100%;
+  padding: 1.75rem clamp(1.25rem, 2.5vw, 2.5rem) 5.5rem;
+}
+
+.producto-img-box {
+  height: 245px;
+  background-color: #ffffff;
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.producto-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.skin-banner {
+  background: #111111;
+  color: #ffffff;
+  border-radius: 1rem;
+  padding: 1.5rem 2rem;
+}
+
+.skin-banner .eyebrow-claro {
+  color: #b3b3b3;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+/* Botón Perfil en barra superior */
+.boton-perfil-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid #3a3a3a;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.boton-perfil-top:hover {
+  background: #e9ecef;
+}
+
+/* Menú lateral desplegable desde la derecha */
+.perfil-drawer-derecha {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(320px, 88vw);
+  height: 100vh;
+  background: #111111;
+  color: #ffffff;
+  z-index: 1055;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
+  animation: deslizarDerecha 0.22s ease-out;
+}
+
+@keyframes deslizarDerecha {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.perfil-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #262626;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Selector de cantidad en tarjetas y modal */
+.selector-cantidad {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #212529;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: #ffffff;
+  height: 31px;
+}
+
+.btn-cantidad {
+  border: none;
+  background: transparent;
+  color: #111111;
+  font-weight: 700;
+  width: 28px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-cantidad:hover:not(:disabled) {
+  background: #e9ecef;
+}
+
+.btn-cantidad:disabled {
+  color: #adb5bd;
+  cursor: not-allowed;
+}
+
+.valor-cantidad {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #111111;
+  user-select: none;
+}
+
+/* Icono flotante del carrito */
+.carrito-flotante {
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: #111111;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  z-index: 1035;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.carrito-flotante:hover {
+  transform: translateY(-3px) scale(1.04);
+  background: #262626;
+}
+
+.carrito-flotante-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #dc3545;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+
+/* Fondo oscuro semitransparente para carrito, perfil y modales */
+.usuario-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.55);
+  z-index: 1040;
+}
+
+/* Panel lateral del carrito */
+.carrito-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(420px, 100vw);
+  height: 100vh;
+  background: #ffffff;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.18);
+}
+
+.carrito-item-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid #e4e6eb;
+  flex-shrink: 0;
+}
+
+/* Modal centrado para pago y detalle de producto */
+.usuario-modal-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.usuario-modal-card {
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* Hace que los <button> con clase opcion-navegacion se vean igual que los enlaces del menú */
+button.opcion-navegacion {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* Agranda el título KeyluPets del banner solo en la vista de usuario */
+.barra-superior .marca strong {
+  font-size: 1.6rem;
+}
+
+/* Segunda barra de navegación (blanca) fija justo debajo del banner negro (76px de alto) */
+.barra-navegacion-usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  background: #ffffff;
+  padding: 0.5rem 1.5rem;
+  border-bottom: 1px solid #e4e6eb;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  position: fixed;
+  top: 76px;
+  left: 0;
+  right: 0;
+  z-index: 99;
+}
+
+/* Empuja el contenido del catálogo hacia abajo para no quedar tapado por la barra blanca */
+.contenido-panel-usuario {
+  margin-top: 56px;
+}
+
+/* Cada enlace/botón de la navbar se ve como texto oscuro sin fondo */
+.enlace-navbar {
+  background: transparent;
+  border: none;
+  color: #111111;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.enlace-navbar:hover {
+  background: #f0f2f5;
+  color: #111111;
+}
+
+/* ===== Menú anidado de mascotas (3 niveles) ===== */
+.menu-mascotas {
+  position: relative;
+}
+
+/* Icono de cada mascota: tamaño cómodo para que se entienda bien */
+.icono-mascota {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  margin-right: 0.6rem;
+}
+
+/* Todos los submenús comparten este estilo base y están ocultos por defecto */
+.submenu {
+  position: absolute;
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0;
+  min-width: 230px;
+  background: #ffffff;
+  border: 1px solid #e4e6eb;
+  border-radius: 0.6rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+  display: none;
+  z-index: 1200;
+}
+
+/* Nivel 1 se abre justo debajo del botón Mascotas (sin hueco para no perder el hover) */
+.submenu-nivel1 {
+  top: 100%;
+  left: 0;
+}
+
+/* Niveles 2 y 3 salen al lado derecho y a la MISMA altura de su elemento padre */
+.submenu-nivel2,
+.submenu-nivel3 {
+  top: 0;
+  left: 100%;
+}
+
+/* Los elementos con hijos son el punto de referencia para posicionar su submenú */
+.submenu-con-hijos {
+  position: relative;
+}
+
+/* Al pasar el mouse por el botón o el propio menú se ve el nivel 1 */
+.menu-mascotas:hover > .submenu-nivel1,
+.menu-mascotas:focus-within > .submenu-nivel1 {
+  display: block;
+}
+
+/* Al pasar el mouse por un elemento con hijos se ve su submenú */
+.submenu-con-hijos:hover > .submenu {
+  display: block;
+}
+
+/* Zona-puente invisible que conecta cada submenú con su padre para que el hover no se pierda */
+.submenu::before {
+  content: '';
+  position: absolute;
+  background: transparent;
+}
+
+/* Puente vertical entre el botón y el nivel 1 */
+.submenu-nivel1::before {
+  top: -0.5rem;
+  left: 0;
+  right: 0;
+  height: 0.5rem;
+}
+
+/* Puente horizontal entre un elemento y su submenú lateral */
+.submenu-nivel2::before,
+.submenu-nivel3::before {
+  top: 0;
+  left: -0.5rem;
+  width: 0.5rem;
+  height: 100%;
+}
+
+/* Cada opción del menú */
+.submenu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  color: #111111;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.submenu-item:hover {
+  background: #f0f2f5;
+  color: #111111;
+}
+
+/* Texto cuando un tipo no tiene productos */
+.submenu-vacio {
+  padding: 0.5rem 0.9rem;
+  color: #adb5bd;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* ===== Modal "Sobre nosotros" (diseño editorial) ===== */
+
+/* Tarjeta del modal más amplia solo para Sobre nosotros, con scroll interno propio */
+.usuario-modal-xl {
+  width: min(900px, 100%);
+  padding: 0;
+  max-height: 90vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Contenedor general */
+.nosotros {
+  position: relative;
+}
+
+/* Botón de cierre fijo (sticky) para que siga visible al hacer scroll dentro del modal.
+   El margin negativo evita que ocupe espacio y empuje el hero hacia abajo. */
+.nosotros-cerrar {
+  position: sticky;
+  top: 1rem;
+  left: calc(100% - 3rem);
+  z-index: 5;
+  margin-bottom: -2.6rem;
+  background-color: rgba(0, 0, 0, 0.55);
+  border-radius: 999px;
+  padding: 0.6rem;
+}
+
+/* HERO con imagen principal real y texto encima */
+.nosotros-hero {
+  position: relative;
+  height: 230px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.nosotros-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Capa oscura degradada para que el texto blanco se lea bien */
+.nosotros-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(17, 17, 17, 0.25) 0%, rgba(17, 17, 17, 0.8) 100%);
+}
+
+.nosotros-hero-texto {
+  position: absolute;
+  left: 1.75rem;
+  bottom: 1.25rem;
+  right: 1.75rem;
+  z-index: 2;
+  color: #ffffff;
+}
+
+.nosotros-hero-logo {
+  height: 46px;
+  width: auto;
+  margin-bottom: 0.5rem;
+}
+
+.nosotros-hero-texto p {
+  color: #e9ecef;
+}
+
+/* Cuerpo con el contenido en bloques */
+.nosotros-cuerpo {
+  padding: 1.75rem;
+}
+
+/* Tarjetas de categorías con imagen */
+.nosotros-card {
+  border: 1px solid #e4e6eb;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #ffffff;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.nosotros-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+.nosotros-card img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  display: block;
+}
+
+.nosotros-card span {
+  display: block;
+  padding: 0.5rem 0.4rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #111111;
+}
+
+/* Tarjetas de compromiso (iconografía coherente) */
+.nosotros-compromiso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid #e4e6eb;
+  border-radius: 0.75rem;
+  background: #f8f9fa;
+}
+
+.nosotros-compromiso i {
+  font-size: 1.5rem;
+  color: #111111;
+}
+
+.nosotros-compromiso small {
+  color: #6c757d;
+}
+
+/* En móvil el hero es un poco más bajo */
+@media (max-width: 576px) {
+  .nosotros-hero {
+    height: 180px;
+  }
+
+  .nosotros-cuerpo {
+    padding: 1.25rem;
+  }
+}
+
+/* ===== Modal "Garantías de compra" (compra segura y respaldada) ===== */
+
+.garantias {
+  position: relative;
+}
+
+/* Encabezado oscuro con escudo (sin fotografía) */
+.garantias-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.75rem;
+  background: #111111;
+  color: #ffffff;
+}
+
+.garantias-cerrar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+/* Círculo con el icono de escudo */
+.garantias-escudo {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.garantias-escudo i {
+  font-size: 1.8rem;
+  color: #ffffff;
+}
+
+.garantias-cuerpo {
+  padding: 1.75rem;
+}
+
+/* Proceso de compra en 3 pasos (diagrama horizontal) */
+.garantias-pasos {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.garantias-paso {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 0.85rem;
+  border: 1px solid #e4e6eb;
+  border-radius: 0.75rem;
+  background: #f8f9fa;
+  text-align: center;
+  align-items: center;
+}
+
+.garantias-paso i {
+  font-size: 1.5rem;
+  color: #111111;
+}
+
+.garantias-paso small {
+  color: #6c757d;
+}
+
+/* Número del paso en un círculo */
+.garantias-paso-num {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Paso final (recoger en tienda) resaltado */
+.garantias-paso-destacado {
+  background: #111111;
+  border-color: #111111;
+}
+
+.garantias-paso-destacado i,
+.garantias-paso-destacado strong {
+  color: #ffffff;
+}
+
+.garantias-paso-destacado small {
+  color: #ced4da;
+}
+
+.garantias-paso-destacado .garantias-paso-num {
+  background: #ffffff;
+  color: #111111;
+}
+
+/* Flechas entre pasos */
+.garantias-flecha {
+  align-self: center;
+  color: #adb5bd;
+  font-size: 1.1rem;
+}
+
+/* Aviso importante (sin domicilios) */
+.garantias-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  background: #fff8e1;
+  border: 1px solid #ffe08a;
+  border-radius: 0.75rem;
+}
+
+.garantias-aviso i {
+  color: #b8860b;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+/* Tarjetas de garantías */
+.garantias-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid #e4e6eb;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.garantias-card i {
+  font-size: 1.5rem;
+  color: #111111;
+  flex-shrink: 0;
+}
+
+.garantias-card strong {
+  display: block;
+}
+
+.garantias-card small {
+  color: #6c757d;
+}
+
+/* En móvil los pasos se apilan en columna y las flechas rotan */
+@media (max-width: 576px) {
+  .garantias-pasos {
+    flex-direction: column;
+  }
+
+  .garantias-flecha {
+    transform: rotate(90deg);
+  }
+
+  .garantias-hero,
+  .garantias-cuerpo {
+    padding: 1.25rem;
+  }
+}
+
+/* ===== Modal "Envíos / Recogida de pedidos" ===== */
+
+/* Cada forma de recibir el pedido se muestra como una fila con icono */
+.envios-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e4e6eb;
+  border-radius: 0.75rem;
+  background: #f8f9fa;
+}
+
+.envios-item i {
+  font-size: 1.4rem;
+  color: #111111;
+  flex-shrink: 0;
+}
+
+.envios-item strong {
+  display: block;
+}
+
+.envios-item small {
+  color: #6c757d;
+}
+
+/* Tarjetas destacadas de dirección y horario de recogida */
+.envios-dato {
+  height: 100%;
+  padding: 1.1rem;
+  border: 1px solid #e4e6eb;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  text-align: center;
+}
+
+.envios-dato i {
+  font-size: 1.6rem;
+  color: #111111;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.envios-dato strong {
+  font-size: 1.05rem;
+}
+
+/* ===== Barra de filtros compacta (estilo píldora) ===== */
+
+/* Grupo de búsqueda con bordes totalmente redondeados */
+.input-group-pill {
+  border: 1px solid #ced4da;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #ffffff;
+  min-width: 240px;
+}
+
+/* Quita bordes internos para que se vea como un solo campo redondeado */
+.input-group-pill .input-group-text,
+.input-group-pill .form-control {
+  border: none;
+  background: transparent;
+}
+
+.input-group-pill .form-control:focus {
+  box-shadow: none;
+}
+
+/* ===== Tarjetas de producto (estilo e-commerce) ===== */
+
+/* Elevación suave al pasar el mouse */
+.producto-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.producto-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Imagen superior a ancho completo, proporción 4:3, sin bordes blancos */
+.producto-img-top {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: #f8f9fa;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+  cursor: pointer;
+}
+
+.producto-img-top img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+/* Zoom ligero de la imagen al pasar el mouse por la tarjeta */
+.producto-card:hover .producto-img-top img {
+  transform: scale(1.06);
+}
+
+/* Botón flotante "Vista rápida" que aparece en hover */
+.producto-vista-rapida {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  transform: translateX(-50%) translateY(0.5rem);
+  background: rgba(17, 17, 17, 0.85);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.producto-card:hover .producto-vista-rapida {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Etiqueta de categoría como píldora sutil (gris claro + texto oscuro) */
+.badge-categoria {
+  display: inline-block;
+  background: #f0f2f5;
+  color: #333333;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+
+/* Título clickable para abrir el detalle */
+.producto-titulo {
+  cursor: pointer;
+}
+
+.producto-titulo:hover {
+  text-decoration: underline;
+}
+
+/* ===== Modal de detalle del producto (2 columnas) ===== */
+
+.detalle-modal {
+  position: relative;
+  width: min(840px, 100%);
+  padding: 0;
+}
+
+/* Botón de cierre con X arriba a la derecha */
+.detalle-cerrar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 3;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  padding: 0.6rem;
+}
+
+/* Rejilla de 2 columnas en escritorio */
+.detalle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Columna de imagen */
+.detalle-img {
+  background: #f8f9fa;
+  min-height: 340px;
+}
+
+.detalle-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Columna de información */
+.detalle-info {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+}
+
+/* Indicador de disponibilidad con punto de color */
+.detalle-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #198754;
+}
+
+.punto-stock {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.punto-stock.disponible {
+  background: #28a745;
+}
+
+.punto-stock.agotado {
+  background: #adb5bd;
+}
+
+/* En móvil el modal vuelve a una sola columna (imagen arriba) */
+@media (max-width: 768px) {
+  .detalle-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detalle-img {
+    min-height: 220px;
+    max-height: 260px;
+  }
+
+  .detalle-info {
+    padding: 1.5rem;
+  }
+}
+
+/* Lista de características/especificaciones en el modal de detalle */
+.detalle-specs {
+  list-style: none;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: #f8f9fa;
+  border: 1px solid #e4e6eb;
+  border-radius: 0.6rem;
+}
+
+.detalle-specs li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.9rem;
+  color: #495057;
+  margin-bottom: 0.35rem;
+}
+
+.detalle-specs li:last-child {
+  margin-bottom: 0;
+}
+
+/* Viñeta sutil */
+.detalle-specs li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #111111;
+}
+
+.detalle-specs strong {
+  color: #111111;
+}

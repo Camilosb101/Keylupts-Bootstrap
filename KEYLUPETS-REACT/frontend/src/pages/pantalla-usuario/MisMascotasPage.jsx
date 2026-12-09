@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import SidebarUsuario from '../components/common/SidebarUsuario';
-import './empleado.css';
+import SidebarUsuario from '../../components/common/SidebarUsuario';
+import '../compartido-usuario-empleado-admin/empleado.css';
 import './usuario.css';
 
 // Clave de almacenamiento para las mascotas del usuario

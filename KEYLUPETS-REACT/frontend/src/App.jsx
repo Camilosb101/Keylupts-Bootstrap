@@ -1,20 +1,25 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Login from './pages/Login';
-import Registro from './pages/Registro';
-import RecuperarPassword from './pages/RecuperarPassword';
-import Home from './pages/Home';
+// Páginas públicas (login, registro, inicio)
+import Login from './pages/pantalla-publica/Login';
+import Registro from './pages/pantalla-publica/Registro';
+import RecuperarPassword from './pages/pantalla-publica/RecuperarPassword';
+import Home from './pages/pantalla-publica/Home';
 import ProtectedRoute from './routes/ProtectedRoute';
-import EmpleadoPanelPage from './pages/EmpleadoPanelPage';
-import CatalogoEmpleadoPage from './pages/CatalogoEmpleadoPage';
-import InventarioEmpleadoPage from './pages/InventarioEmpleadoPage';
-import PedidosEmpleadoPage from './pages/PedidosEmpleadoPage';
-import ProveedoresEmpleadoPage from './pages/ProveedoresEmpleadoPage';
-import AdminPanelPage from './pages/AdminPanelPage';
-import CatalogoAdminPage from './pages/CatalogoAdminPage';
-import PerfilesAdminPage from './pages/PerfilesAdminPage';
-import ReportesAdminPage from './pages/ReportesAdminPage';
-import UsuarioCatalogoPage from './pages/UsuarioCatalogoPage'; // <--- NUEVO (1)
-import MisMascotasPage from './pages/MisMascotasPage';
+// Páginas del empleado
+import EmpleadoPanelPage from './pages/pantalla-empleado/EmpleadoPanelPage';
+import CatalogoEmpleadoPage from './pages/pantalla-empleado/CatalogoEmpleadoPage';
+import ProveedoresEmpleadoPage from './pages/pantalla-empleado/ProveedoresEmpleadoPage';
+// Páginas compartidas por empleado y admin (reutilizadas con la prop rol)
+import InventarioEmpleadoPage from './pages/compartido-empleado-admin/InventarioEmpleadoPage';
+import PedidosEmpleadoPage from './pages/compartido-empleado-admin/PedidosEmpleadoPage';
+// Páginas del administrador
+import AdminPanelPage from './pages/pantalla-admin/AdminPanelPage';
+import CatalogoAdminPage from './pages/pantalla-admin/CatalogoAdminPage';
+import PerfilesAdminPage from './pages/pantalla-admin/PerfilesAdminPage';
+import ReportesAdminPage from './pages/pantalla-admin/ReportesAdminPage';
+// Páginas del usuario / cliente
+import UsuarioCatalogoPage from './pages/pantalla-usuario/UsuarioCatalogoPage';
+import MisMascotasPage from './pages/pantalla-usuario/MisMascotasPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {

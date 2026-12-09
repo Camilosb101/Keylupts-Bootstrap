@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import SidebarAdmin from '../components/common/SidebarAdmin';
-import './empleado.css';
+import SidebarAdmin from '../../components/common/SidebarAdmin';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 function AdminPanelPage() {
   useEffect(() => {

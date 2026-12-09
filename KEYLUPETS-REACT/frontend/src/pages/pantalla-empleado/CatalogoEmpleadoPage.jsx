@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import SidebarEmpleado from '../components/common/SidebarEmpleado';
+import SidebarEmpleado from '../../components/common/SidebarEmpleado';
 import {
   CATEGORIAS,
   obtenerProductos,
   formatearPrecio,
-} from '../data/productosData';
-import './empleado.css';
+} from '../../data/productosData';
+import '../compartido-usuario-empleado-admin/empleado.css';
 
 function obtenerBadgeStock(stock) {
   if (stock <= 0) {
